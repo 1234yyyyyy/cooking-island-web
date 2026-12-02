@@ -1,0 +1,801 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知識怪獸：料理島（第 1～2 章）</title>
+<meta name="description" content="夜晚的廚房冒險！挑戰 8 隻料理怪獸，用連擊斬擊學會 90 個中式、西式與日式料理手法！">
+<meta property="og:title" content="知識怪獸：料理島">
+<meta property="og:description" content="夜晚的廚房冒險！挑戰 8 隻料理怪獸，連擊越高一刀越重，邊打怪邊精通料理手法！">
+<meta property="og:image" content="assets/cook/island_ch1.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 夜晚的廚房冒險：暗色、火光、有重量的物理撞擊與連擊爽感
+   LAYOUT: 地圖（手繪島＋關卡清單）→ 戰鬥（血條、手繪暗夜鍛灶場景、題目、選項）→ 結算 */
+:root{color-scheme:dark;--bg:#0c0a0e;--card:#1b1720;--card2:#241f2a;--ink:#f4ece1;--dim:#a99d90;--ok:#3ddc97;--bad:#ff5a5f;--acc:#ffb84d;--fire:#ff6a2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#2d1912,#0c0a0e 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;min-height:100vh;transition:background .35s}
+.wrap{max-width:580px;margin:0 auto;padding:14px max(4vw,12px) 30px;position:relative;will-change:transform}
+[hidden]{display:none!important}
+h1{font-size:clamp(26px,6.4vw,34px);line-height:1.1;margin:0 0 4px;letter-spacing:.02em;text-shadow:0 2px 14px #ff6a2b33}
+.sub{color:var(--dim);margin:0 0 12px;font-size:15px}
+.num{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800}
+
+/* 整個畫面重擊震動（連同血條與外框一起受衝擊！） */
+.wrap.world-shake{animation:worldShake .36s cubic-bezier(.18,.88,.32,1)}
+@keyframes worldShake{
+  0%{transform:translate(calc(var(--wamp,8px) * -1),calc(var(--wamp,8px) * .7)) rotate(calc(var(--wrot,0deg) * -1))}
+  18%{transform:translate(var(--wamp,8px),calc(var(--wamp,8px) * -.8)) rotate(var(--wrot,0deg))}
+  36%{transform:translate(calc(var(--wamp,8px) * -.8),calc(var(--wamp,8px) * .45))}
+  56%{transform:translate(calc(var(--wamp,8px) * .5),calc(var(--wamp,8px) * -.3))}
+  78%{transform:translate(calc(var(--wamp,8px) * -.22),0)}
+  100%{transform:none}
+}
+
+/* 手繪料理島地圖 */
+.island{position:relative;background:#120f16;border-radius:24px;box-shadow:0 0 0 1px #ffffff18,0 14px 44px #000c;overflow:hidden;aspect-ratio:16/9}
+.island .map-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.06) contrast(1.04)}
+.island .map-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 46%,#08060d99 100%);pointer-events:none}
+.island svg{position:relative;z-index:2;display:block;width:100%;height:100%}
+.island .node{cursor:pointer;transition:transform .16s;transform-box:fill-box;transform-origin:center}
+.island .node:hover{transform:scale(1.14)}
+.island .node.locked{cursor:default;opacity:.58}
+.island .node.locked:hover{transform:none}
+@keyframes pulseRing{0%{r:18;opacity:.75}100%{r:34;opacity:0}}
+.island .pulse{animation:pulseRing 1.6s ease-out infinite}
+
+.stage-list{display:grid;gap:10px;margin-top:14px}
+.stg{display:grid;grid-template-columns:68px 1fr auto;gap:12px;align-items:center;background:linear-gradient(135deg,#1e1924,#17131d);border-radius:18px;padding:10px 14px;box-shadow:0 0 0 1px #ffffff10,0 6px 18px #0005;border:2px solid transparent;cursor:pointer;font:inherit;color:inherit;text-align:left;min-height:86px;transition:transform .12s,border-color .15s,background .15s}
+.stg:hover:not(.lock){background:linear-gradient(135deg,#272030,#1d1724);transform:translateY(-1px)}
+.stg .sprite-img{width:68px;height:68px;object-fit:contain;border-radius:14px;padding:3px;background:radial-gradient(circle at 50% 45%,#ffffff18,#0c0912cc);box-shadow:inset 0 0 0 1px #ffffff16;display:block}
+.stg h3{margin:0;font-size:17px}.stg p{margin:2px 0 0;color:var(--dim);font-size:13px}
+.stg .st{font-size:22px;color:var(--acc)}
+.stg.lock{opacity:.42;cursor:default}
+.stg.now{border-color:var(--acc);box-shadow:0 0 20px #ffb84d33}
+.stg:focus-visible{outline:3px solid var(--acc)}
+.chtabs{display:flex;gap:8px;margin:0 0 10px}.chtabs .sbtn{flex:1;min-height:42px}.chtabs .sbtn.on{background:var(--acc);color:#1a0f08;box-shadow:0 0 14px #ffb84d44}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:#ff6a2b33;color:var(--acc);border-radius:99px;padding:0 8px;margin-left:4px}
+
+/* 血條與頂部 */
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bar .name{font-weight:900;font-size:16px;white-space:nowrap}
+.hp{flex:1;display:grid;grid-template-columns:repeat(15,1fr);gap:3px;background:#ffffff12;padding:3px;border-radius:8px;transition:transform .12s}
+.hp.hp-jolt{animation:hpJolt .24s ease-out}
+@keyframes hpJolt{0%{transform:scale(1.04) translateX(4px)}50%{transform:translateX(-3px)}100%{transform:none}}
+.hp i{height:12px;border-radius:2px;background:linear-gradient(#ff9955,#e03818);box-shadow:0 0 6px #ff6a2b88;transition:background .25s,box-shadow .25s}
+.hp i.gone{background:#ffffff14;box-shadow:none}
+.hp i.shield{background:linear-gradient(#99c5ff,#4f86ff);box-shadow:0 0 8px #5b8cff}
+.hp i.pop-loss{animation:hpLoss .42s ease-out}
+@keyframes hpLoss{0%{background:#fff;box-shadow:0 0 18px #fff;transform:scale(1.4,2.1)}45%{background:#ffd25e;transform:scale(1.1,1.3)}100%{background:#ffffff14;box-shadow:none;transform:none}}
+.sbtn{background:var(--card2);border:1px solid #ffffff10;border-radius:99px;min-height:38px;padding:0 12px;font:700 13px "Noto Sans TC",sans-serif;color:var(--dim);cursor:pointer;transition:background .15s,color .15s}
+.sbtn:hover{background:#2f283a;color:var(--ink)}
+.sbtn:focus-visible{outline:3px solid var(--acc)}
+
+/* 手繪暗夜鍛灶戰鬥場景＋連擊光環升級 */
+.scene{position:relative;height:clamp(250px,58vw,330px);border-radius:24px;overflow:hidden;background:url("assets/cook/arena.jpg") center bottom/cover no-repeat;box-shadow:inset 0 0 60px #000a,0 0 0 1px #ffffff1a,0 14px 36px #0008;transition:box-shadow .3s,filter .08s;will-change:transform}
+.scene::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(75% 65% at 50% 80%,var(--glow,#ff6a2b44),transparent 62%),linear-gradient(180deg,var(--s1,#0e0a0c88) 0%,transparent 42%,rgba(8,6,10,.55) 100%);mix-blend-mode:screen;opacity:.48;animation:hearth 2.8s ease-in-out infinite alternate}
+@keyframes hearth{from{opacity:.36}to{opacity:.62}}
+.scene .ember{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffb84d;box-shadow:0 0 8px #ff6a2b;bottom:30px;animation:rise linear infinite;opacity:0;z-index:2}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-240px) translateX(20px);opacity:0}}
+
+/* 連擊熱血漫畫集中線（Combo >= 3 隨連擊增強！） */
+.speedlines{position:absolute;inset:-18%;pointer-events:none;z-index:5;opacity:0;transition:opacity .22s;background:repeating-conic-gradient(from 0deg at 56% 52%,transparent 0deg 4.6deg,rgba(255,205,115,.22) 4.6deg 5.6deg,transparent 5.6deg 11deg);-webkit-mask-image:radial-gradient(circle at 56% 52%,transparent 32%,#000 72%);mask-image:radial-gradient(circle at 56% 52%,transparent 32%,#000 72%)}
+.speedlines.spin{animation:spinLines .28s linear infinite}
+@keyframes spinLines{to{transform:rotate(11deg)}}
+
+/* 動漫級 Impact Frame（高連擊撞擊瞬間高反差黑白閃幀！） */
+.scene.impact-frame{filter:contrast(2.6) brightness(1.75) saturate(.15)!important}
+.scene.impact-zoom{animation:camPunch .32s cubic-bezier(.12,.92,.25,1)}
+@keyframes camPunch{
+  0%{transform:scale(var(--zoom,1.07)) translate(calc(var(--amp,10px) * -1),calc(var(--amp,10px) * .5))}
+  24%{transform:scale(calc(var(--zoom,1.07) - .02)) translate(var(--amp,10px),calc(var(--amp,10px) * -.6))}
+  52%{transform:scale(1.015) translate(calc(var(--amp,10px) * -.45),calc(var(--amp,10px) * .25))}
+  100%{transform:none}
+}
+
+/* COMBO 階梯式邊框狂燃特效 */
+.scene.tier-1{box-shadow:inset 0 0 50px #0009,0 0 0 2px #ffb84d88,0 0 22px #ff6a2b55}
+.scene.tier-2{box-shadow:inset 0 0 46px #ff6a2b44,0 0 0 2.5px #ff8a33cc,0 0 36px #ff550088}
+.scene.tier-3{box-shadow:inset 0 0 58px #ff4d0066,0 0 0 3px #ffd25e,0 0 52px #ff4500cc}
+body.fever .scene{box-shadow:inset 0 0 70px #ff6a2b88,0 0 0 3.5px #fff2a6,0 0 65px #ff5500}
+
+/* 怪獸：待機微浮 + 撞擊「壓扁卡肉 → 猛烈炸飛彈回」 */
+.mon{position:absolute;left:58%;bottom:24px;width:min(46%,228px);z-index:3;transform:translateX(-50%);transform-origin:50% 85%;filter:drop-shadow(0 12px 22px #000c) drop-shadow(0 0 18px var(--glow,#ff6a2b66));will-change:transform}
+.mon::before{content:"";position:absolute;left:16%;right:16%;bottom:-4px;height:18px;border-radius:50%;background:radial-gradient(ellipse,#000b,transparent 72%);z-index:-1}
+.mon .sprite-img{display:block;width:100%;height:auto;animation:bob 1.6s ease-in-out infinite;will-change:transform,filter}
+@keyframes bob{50%{transform:translateY(-8px) scaleY(1.03)}}
+
+/* 1) 撞擊卡肉壓扁（硬停瞬間，像一拳狠狠打凹進去！） */
+.mon.crunch .sprite-img{
+  animation:none!important;
+  transform:scale(.66,1.34) translateX(18px) skewX(-12deg)!important;
+  filter:brightness(7) contrast(2.2) drop-shadow(0 0 34px #fff)!important;
+}
+/* 2) 卡肉釋放 → 劇烈擊飛後仰 → 砸地彈回！ */
+.mon.launch .sprite-img{animation:monLaunch .52s cubic-bezier(.12,.92,.28,1.15)}
+@keyframes monLaunch{
+  0%{transform:scale(.7,1.3) translateX(20px) rotate(6deg);filter:brightness(4.5) drop-shadow(0 0 28px #ffb84d)}
+  20%{transform:scale(1.22,.82) translateX(var(--kb,44px)) translateY(calc(var(--kby,-22px))) rotate(var(--kbr,19deg));filter:brightness(1.8) saturate(1.4)}
+  48%{transform:scale(.92,1.1) translateX(calc(var(--kb,44px) * .55)) translateY(4px) rotate(7deg);filter:none}
+  72%{transform:scale(1.06,.94) translateX(calc(var(--kb,44px) * -.22)) translateY(-4px) rotate(-4deg)}
+  100%{transform:none;filter:none}
+}
+.mon.atk .sprite-img{animation:atk .46s cubic-bezier(.22,1,.36,1)}
+@keyframes atk{
+  18%{transform:translateX(22px) scale(.88,1.12)}
+  44%{transform:translateX(-125px) translateY(10px) scale(1.38) rotate(-10deg);filter:drop-shadow(0 0 26px #ff3b30)}
+  100%{transform:none;filter:none}
+}
+.mon.dead .sprite-img{animation:dead .95s forwards}
+@keyframes dead{20%{transform:rotate(-18deg) scale(1.28);filter:brightness(6) drop-shadow(0 0 36px #ffb84d)}100%{transform:translateX(110px) translateY(-65px) rotate(58deg) scale(0);opacity:0}}
+.mon .shieldfx{position:absolute;inset:-6% -10%;border-radius:50%;border:4px solid #7fb2ff;box-shadow:0 0 24px #5b8cff,inset 0 0 30px #7fb2ff88;animation:sh 1.2s infinite alternate;pointer-events:none;z-index:2}
+@keyframes sh{to{opacity:.55;transform:scale(1.04)}}
+
+/* 小廚師：動態精準貼臉衝撞 + 發光鬥氣 + 衝刺殘影 */
+.hero{position:absolute;left:4%;bottom:14px;width:min(26%,126px);z-index:4;filter:drop-shadow(0 10px 16px #000c) drop-shadow(0 0 10px #ffb84d33);will-change:transform}
+.hero::before{content:"";position:absolute;left:18%;right:18%;bottom:-2px;height:14px;border-radius:50%;background:radial-gradient(ellipse,#000a,transparent 72%);z-index:-1}
+.hero .sprite-img{display:block;width:100%;height:auto;animation:heroIdle 2.1s ease-in-out infinite}
+@keyframes heroIdle{50%{transform:translateY(-4px)}}
+.hero.aura-1{filter:drop-shadow(0 10px 16px #000c) drop-shadow(0 0 16px #ffb84d99)}
+.hero.aura-2{filter:drop-shadow(0 10px 16px #000c) drop-shadow(0 0 24px #ff6a2bee)}
+.hero.aura-3{filter:drop-shadow(0 10px 16px #000c) drop-shadow(0 0 32px #ffd25e)}
+
+/* 小廚師殘影 */
+.ghost{position:absolute;left:4%;bottom:14px;width:min(26%,126px);z-index:3;pointer-events:none;opacity:.65;filter:brightness(1.8) sepia(1) hue-rotate(-15deg) saturate(4) blur(1px);animation:ghostFade .28s ease-out forwards}
+.ghost img{display:block;width:100%;height:auto}
+@keyframes ghostFade{to{opacity:0;transform:translateX(var(--gx,80px)) scale(.92)}}
+
+/* 小廚師真・撞擊動作：拉弓 → 貼臉重撞停頓 → 帥氣後空翻彈回！ */
+.hero.slam-windup{transition:transform .075s ease-in;transform:translateX(-22px) scale(.84,1.16) rotate(-12deg)}
+.hero.slam-hit{transition:transform .07s cubic-bezier(.08,.95,.2,1);transform:translateX(var(--hitx,180px)) translateY(-16px) scale(1.24,.84) rotate(18deg);filter:drop-shadow(-20px 6px 14px #ffb84dcc) brightness(1.45)}
+.hero.slam-back{transition:transform .28s cubic-bezier(.22,1,.36,1);transform:none}
+
+.hero.hurt{animation:heroHurt .45s ease-out}
+@keyframes heroHurt{
+  0%{filter:brightness(3.5) sepia(1) hue-rotate(-50deg) saturate(6);transform:translateX(-34px) translateY(-12px) rotate(-24deg) scale(.86)}
+  45%{transform:translateX(-14px) rotate(-10deg)}
+  100%{filter:none;transform:none}
+}
+
+/* 最前層雙層白熱斬擊＋巨大撞擊星芒＋多連擊殘影斬 */
+.slash{position:absolute;inset:0;pointer-events:none;z-index:6}
+.slash .sl-glow{fill:none;stroke-linecap:round;animation:sl .3s cubic-bezier(.12,.9,.28,1) forwards;filter:drop-shadow(0 0 14px currentColor)}
+.slash .sl-core{fill:none;stroke:#fff;stroke-linecap:round;animation:sl .24s cubic-bezier(.12,.9,.28,1) forwards}
+.slash .sl-star{transform-box:fill-box;transform-origin:center;animation:starPop .26s ease-out forwards}
+.slash .sl-crack{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.9;animation:crackPop .32s ease-out forwards}
+@keyframes sl{0%{stroke-dashoffset:500;opacity:1}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes starPop{0%{transform:scale(.15) rotate(0deg);opacity:1}40%{transform:scale(1.55) rotate(24deg);opacity:1}100%{transform:scale(2.1) rotate(52deg);opacity:0}}
+@keyframes crackPop{0%{opacity:1;transform:scale(.5)}40%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.35)}}
+
+.dmg{position:absolute;left:58%;top:10%;font:800 var(--fs,40px)/1 "Baloo 2",sans-serif;color:var(--dc,#fff);-webkit-text-stroke:2.5px #000;text-shadow:0 5px 0 #000,0 0 22px var(--dc,#fff);pointer-events:none;animation:dm .96s cubic-bezier(.12,.95,.25,1) forwards;z-index:8;white-space:nowrap}
+.dmg small{display:block;font-size:.42em;text-align:center;-webkit-text-stroke:1px #000;letter-spacing:.05em}
+@keyframes dm{0%{transform:translate(-50%,16px) scale(.25) rotate(-8deg)}15%{transform:translate(-50%,-20px) scale(1.52) rotate(3deg)}34%{transform:translate(-50%,-28px) scale(1.1) rotate(0deg)}100%{transform:translate(-50%,-82px) scale(.95);opacity:0}}
+
+.scene.redflash::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ff2a2a22,#ff1e1e99);z-index:7;animation:rf .36s forwards;pointer-events:none}
+.scene.whiteflash::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 58% 52%,#ffff,#ffb84d88 48%,transparent 85%);z-index:7;animation:rf .2s forwards;pointer-events:none}
+@keyframes rf{to{opacity:0}}
+
+/* 熱血 COMBO 計數器（隨連擊變色、膨脹、發光、稱號升級！） */
+.combo{position:absolute;right:14px;top:8px;text-align:right;z-index:7;transform-origin:100% 20%}
+.combo b{display:block;font:800 var(--cfs,46px)/.92 "Baloo 2",sans-serif;color:var(--cc,#fff);-webkit-text-stroke:2.5px #000;text-shadow:0 4px 0 #000,0 0 22px var(--cg,var(--acc));transform:skewX(-8deg)}
+.combo span{display:inline-block;font:800 12.5px "Baloo 2","Noto Sans TC",sans-serif;color:#1a0f08;background:var(--cg,var(--acc));border-radius:99px;padding:1px 9px;box-shadow:0 2px 10px var(--cg,#ffb84d66);transform:skewX(-8deg)}
+.combo em{display:block;font:800 13px "Baloo 2",sans-serif;font-style:normal;color:#ffe6b8;text-shadow:0 1px 4px #000;margin-top:2px}
+.combo.pop{animation:comboSlam .32s cubic-bezier(.16,1.3,.32,1)}
+@keyframes comboSlam{0%{transform:scale(2.1) rotate(-7deg)}55%{transform:scale(.92) rotate(2deg)}100%{transform:none}}
+
+.banner{position:absolute;left:0;right:0;top:34%;text-align:center;font:800 clamp(36px,10vw,56px) "Baloo 2","Noto Sans TC",sans-serif;color:var(--acc);-webkit-text-stroke:2.5px #000;text-shadow:0 5px 0 #000,0 0 28px var(--fire);pointer-events:none;z-index:8;opacity:0}
+.banner.show{animation:ban .95s cubic-bezier(.16,.95,.3,1)}
+@keyframes ban{0%{opacity:0;transform:scale(.3) rotate(-6deg)}22%{opacity:1;transform:scale(1.2) rotate(2deg)}75%{opacity:1;transform:scale(1.02)}100%{opacity:0;transform:scale(1.15)}}
+
+/* 題目與四選項（純淨原版配置） */
+.qbox{background:linear-gradient(180deg,#201b27,#191520);border-radius:20px;padding:12px 16px;margin-top:10px;box-shadow:0 0 0 1px #ffffff12,0 8px 24px #0005;min-height:86px}
+.qbox .lab{font-size:13px;color:var(--dim);font-weight:700}
+.qbox .q{font-size:clamp(20px,5.6vw,26px);font-weight:900;line-height:1.3;text-wrap:balance}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.choice{min-height:64px;border-radius:18px;border:0;background:linear-gradient(180deg,#2a2433,#211c28);color:var(--ink);font:700 clamp(15px,4.2vw,18px)/1.3 "Noto Sans TC",sans-serif;cursor:pointer;padding:8px 12px;box-shadow:0 4px 0 #000,0 0 0 1px #ffffff12;touch-action:manipulation;transition:transform .07s,background .15s}
+.choice:hover{background:linear-gradient(180deg,#342c40,#282231)}
+.choice:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.choice.right{background:var(--ok);color:#06130d;box-shadow:0 0 18px #3ddc9788}.choice.wrong{background:var(--bad);color:#fff}.choice.dim{opacity:.35}
+.choice:focus-visible{outline:3px solid var(--acc)}
+.why{margin-top:10px;background:var(--card);border-radius:16px;padding:10px 14px;font-size:15px;min-height:48px;box-shadow:0 0 0 1px #ffffff10}
+.why b{color:var(--ok)}.why.bad b{color:var(--bad)}
+.why .tap{display:block;color:var(--dim);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
+.top .num{font-size:20px;color:var(--acc)}
+
+/* 結算頁 */
+.res{background:linear-gradient(180deg,#201b27,#17131d);border-radius:24px;padding:20px;box-shadow:0 0 0 1px #ffffff14,0 14px 40px #0009;text-align:center}
+.res .sprite-img{width:146px;height:146px;object-fit:contain;margin:0 auto;display:block;filter:drop-shadow(0 12px 22px #000b) drop-shadow(0 0 18px #ffb84d55)}
+.res h2{margin:6px 0;font-size:26px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--card2);border-radius:14px;padding:8px}
+.stats b{display:block;font:800 26px "Baloo 2",sans-serif;color:var(--acc)}.stats span{font-size:12px;color:var(--dim)}
+.list{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:8px;text-align:left}
+.list li{background:var(--card2);border-radius:12px;padding:8px 12px;font-size:14px}
+.list li b{color:var(--ok)}
+.btn{font:800 17px "Noto Sans TC",sans-serif;min-height:54px;border-radius:18px;border:0;background:var(--acc);color:#1a0f08;cursor:pointer;width:100%;box-shadow:0 4px 0 #a8661a;margin-top:8px}
+.btn.ghost{background:var(--card2);color:var(--ink);box-shadow:0 4px 0 #000}
+.btn:focus-visible{outline:3px solid #fff}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.veil{position:fixed;inset:0;background:#000c;backdrop-filter:blur(4px);display:grid;place-items:center;z-index:10;padding:20px}
+.veil .box{max-width:400px;width:100%;background:var(--card);border:1px solid #ffffff16;border-radius:22px;padding:18px}
+.note{font-size:13px;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap" id="wrap">
+
+<section id="map">
+  <h1>知識怪獸：料理島</h1>
+  <p class="sub">每隻怪獸身上帶著 15 個料理手法。一題一題配對，全部熟悉就打倒它。連擊越高，一刀越重。答錯的題目等一下會再出現。</p>
+  <div class="chtabs" id="chtabs"></div>
+  <div class="island" id="island"></div>
+  <div class="stage-list" id="stages"></div>
+  <p class="note" style="margin-top:12px">建議戴耳機。<button class="sbtn" id="reset">重新開始冒險</button></p>
+</section>
+
+<section id="battle" hidden>
+  <div class="top"><span class="num" id="score">0</span><span><button class="sbtn" id="pauseBtn">暫停</button> <button class="sbtn" id="musBtn">音樂：開</button></span></div>
+  <div class="bar"><span class="name" id="mname"></span><div class="hp" id="hp"></div></div>
+  <div class="scene" id="scene">
+    <div id="embers"></div>
+    <div class="speedlines" id="speedlines"></div>
+    <div class="combo" id="combo"></div>
+    <div class="mon" id="mon"></div>
+    <div class="hero" id="hero"></div>
+    <svg class="slash" id="slash" viewBox="0 0 400 300" preserveAspectRatio="none"></svg>
+    <div class="banner" id="banner"></div>
+  </div>
+  <div class="qbox"><span class="lab" id="lab"></span><div class="q" id="q"></div></div>
+  <div class="choices" id="choices"></div>
+  <div class="why" id="why"></div>
+</section>
+
+<section id="res" class="res" hidden></section>
+</div>
+<div class="veil" id="veil" hidden><div class="box"><h2 style="margin:0 0 8px">暫停中</h2><p class="note" id="veilTxt"></p><button class="btn" id="resume">繼續</button><button class="btn ghost" id="quit">回到地圖</button></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- 手繪 RPG 怪獸與小廚師 ----------
+const spriteTag=(file,alt)=>`<img class="sprite-img" src="assets/cook/${file}" alt="${alt}" draggable="false">`;
+const ART={
+  knife:spriteTag("knife.png","刀工小刃怪"),
+  wok:spriteTag("wok.png","爆炒鍋精"),
+  sauce:spriteTag("sauce.png","醬汁史萊姆"),
+  boss:spriteTag("boss.png","灶王魔神"),
+  star:spriteTag("star.png","八角香料精"),
+  chili:spriteTag("chili.png","宮保辣椒怪"),
+  butter:spriteTag("butter.png","奶油洋食魔"),
+  boss2:spriteTag("boss2.png","饕餮宴王"),
+  hero:spriteTag("hero.png","小廚師")
+};
+
+// ---------- 第 1～2 章題庫 ----------
+const MONS=[
+{id:"knife",name:"刀工小刃怪",topic:"刀工與備料",sky:["#0b0d12","#1f2a3a","#151a22"],glow:"#8fb8ff66",cards:[
+ ["切成大約一公分的小方塊，叫？",["切丁","切絲","切片","切末"],"先切成條，再切成小方塊。"],
+ ["切成細細長長的條狀，叫？",["切絲","切丁","切塊","切末"],"先切薄片，疊起來再切細。"],
+ ["切得非常碎、像米粒一樣小，叫？",["切末","切丁","切段","切片"],"像蒜末、薑末，常拿來爆香。"],
+ ["一邊切一邊轉動食材，切出斜斜的塊，叫？",["滾刀塊","切丁","切絲","切片"],"紅蘿蔔、馬鈴薯常這樣切，面多好入味。"],
+ ["用刀面把蒜頭壓扁，叫？",["拍","剁","片","削"],"拍過的蒜好剝皮，香味也更容易出來。"],
+ ["刀放平，把食材橫著切成薄片，叫？",["片（平刀）","剁","拍","切丁"],"像把厚雞胸片成兩片薄的。"],
+ ["用刀反覆剁到變成肉泥，叫？",["剁","拍","片","滾刀"],"做肉丸、餃子餡會用到。"],
+ ["肉要「逆紋切」，意思是？",["垂直肌肉紋路切","順著紋路切","隨便亂切","不用切"],"把長纖維切短，吃起來比較嫩。"],
+ ["扶食材的那隻手，手指要？",["彎起來像貓爪","伸得直直的","張開手掌","放在刀背上"],"用指節頂著刀面，比較不會切到手。"],
+ ["生肉和熟食應該怎麼切？",["分開砧板和刀","用同一塊砧板","先切熟再切生不用洗","都用木砧板就好"],"避免生肉的細菌沾到熟食。"],
+ ["肉切好先加調味料抓一抓放著，叫？",["醃","燉","汆燙","勾芡"],"讓肉先入味，也比較嫩。"],
+ ["醃肉時抓一點太白粉，叫？",["上漿","勾芡","收汁","爆香"],"粉包住肉，鎖住水分，口感滑嫩。"],
+ ["切好的生菜泡一下冰水，會？",["變得更脆","變得更軟爛","變得更甜","變色"],"菜吸飽水，口感變得清脆。"],
+ ["切好的蘋果、馬鈴薯放著變褐色，可以？",["泡水或泡淡鹽水","放在太陽下","撒上麵粉","用吹風機吹"],"隔開空氣，就比較不會氧化變色。"],
+ ["開火前先把材料全部切好、備齊，是為了？",["下鍋時不會手忙腳亂","讓菜變冷","讓刀更利","省瓦斯錢"],"中式快炒幾十秒就好，來不及邊炒邊切。"]]},
+{id:"wok",name:"爆炒鍋精",topic:"火候與加熱法",sky:["#120806","#4a1a0c","#1f120c"],glow:"#ff6a2b88",cards:[
+ ["大火、少油、快速翻動，叫？",["炒","燉","蒸","滷"],"快速加熱，保留脆度和香氣。"],
+ ["少量油，讓食材一面一面貼著鍋底加熱，叫？",["煎","炸","蒸","煮"],"表面會變得金黃焦香。"],
+ ["把食材整個泡在熱油裡加熱，叫？",["炸","煎","炒","燉"],"油很燙，表面很快變酥。"],
+ ["用水蒸氣把食材弄熟，叫？",["蒸","煮","烤","炒"],"不碰水也不碰油，保留原味。"],
+ ["加水小火煮很久，煮到軟爛入味，叫？",["燉","炒","汆燙","煎"],"牛肉、排骨常常這樣煮。"],
+ ["蓋上鍋蓋，小火讓少量湯汁把食材悶熟，叫？",["燜","炸","炒","烤"],"蓋子把熱氣和水氣關在鍋裡。"],
+ ["用醬油、糖、香料煮成的湯汁長時間煮，叫？",["滷","蒸","炸","汆燙"],"滷肉、滷蛋、滷豆干。"],
+ ["丟進滾水燙一下就撈起來，叫？",["汆燙","燉","燜","滷"],"去血水、去澀味，或讓青菜變熟。"],
+ ["汆燙完馬上泡冰水，是為了？",["停止加熱，保住顏色和脆度","讓它變更熟","讓它入味","讓它變甜"],"不泡的話，餘熱會讓菜繼續變軟變黃。"],
+ ["炸好後，用更高油溫再炸一次，叫？",["回鍋複炸","汆燙","燜","收汁"],"外皮更酥，也把多的油逼出來。"],
+ ["油溫還太低就把食物丟下去炸，會？",["吸很多油，變得油膩","更酥脆","熟得更快","完全不吸油"],"表面沒辦法馬上定型，油就滲進去。"],
+ ["筷子插進油鍋，周圍冒出細細的小泡泡，表示？",["油溫差不多可以炸了","油壞掉了","油太冷了","要加水"],"這是家裡判斷油溫的簡單方法。"],
+ ["鍋子先燒熱再倒油，叫？",["熱鍋冷油","冷鍋冷油","熱油冷鍋","無油乾煎"],"鍋燒熱之後比較不容易黏鍋。"],
+ ["牛排煎好先放幾分鐘再切，叫？",["靜置（醒肉）","汆燙","勾芡","回鍋"],"讓肉汁重新分布，切開才不會流光。"],
+ ["用烤箱裡的熱空氣把食物弄熟，叫？",["烤","蒸","煮","燉"],"乾熱的空氣包住食物，表面變乾變香。"]]},
+{id:"sauce",name:"醬汁史萊姆",topic:"調味與醬汁技巧",sky:["#0d0a10","#3a1e10","#1a120e"],glow:"#ffb84d66",cards:[
+ ["蔥、薑、蒜放進熱油裡炒出香味，叫？",["爆香","勾芡","收汁","汆燙"],"香味先跑進油裡，再帶到整道菜。"],
+ ["太白粉加水倒進湯汁，讓湯變濃稠，叫？",["勾芡","上漿","收汁","滷"],"澱粉遇熱會變黏稠。"],
+ ["開大火讓湯汁變少、變濃，包住食材，叫？",["收汁","勾芡","汆燙","燜"],"水分蒸發，味道變濃。"],
+ ["用醬油加糖燉煮成深紅褐色，叫？",["紅燒","清蒸","白灼","涼拌"],"紅燒肉、紅燒牛肉麵。"],
+ ["沿著鍋邊淋一點米酒，「嘶」一聲冒出香氣，叫？",["嗆","勾芡","醃","汆燙"],"酒碰到燙鍋邊瞬間蒸發，香氣衝出來。"],
+ ["肉煎到表面焦香褐色，主要是什麼反應？",["梅納反應","焦糖化","發酵","乳化"],"蛋白質和糖遇高溫，產生香氣和顏色。"],
+ ["糖加熱到變成褐色、帶焦香，叫？",["焦糖化","梅納反應","乳化","結晶"],"只有糖本身就會發生。"],
+ ["讓油和水混在一起不分開，叫？",["乳化","勾芡","焦糖化","收汁"],"美乃滋就是靠蛋黃把油和醋乳化。"],
+ ["煎完肉倒點酒或高湯，把鍋底焦香刮起來，叫？",["洗鍋底取精華","勾芡","汆燙","上漿"],"鍋底那層褐色是最香的醬汁基底。"],
+ ["食物裝進袋子，泡在低溫熱水裡慢慢加熱，叫？",["舒肥","油封","燜","滷"],"溫度很準，肉不會過熟，很嫩。"],
+ ["食材泡在溫度不高的油裡慢慢加熱，叫？",["油封","油炸","舒肥","乾煎"],"法式油封鴨腿就是這樣做的。"],
+ ["酸、甜、苦、鹹之外的第五種基本味是？",["鮮味","辣味","澀味","涼味"],"辣其實是痛覺，不算基本味道。"],
+ ["番茄、昆布、香菇常拿來增加什麼味道？",["鮮味","苦味","酸味","辣味"],"它們含有很多帶鮮味的成分。"],
+ ["湯煮太鹹，比較好的補救是？",["加水或沒調味的高湯","再加一點鹽","開大火煮久一點","多加醬油"],"把鹹味稀釋最直接。"],
+ ["煮義大利麵時水裡加鹽，主要是為了？",["讓麵條本身有味道","讓水更快滾","讓麵不會黏","讓麵變硬"],"那一點鹽對沸點的影響非常小。"]]},
+{id:"boss",name:"灶王魔神",topic:"總複習・要 10 連擊才能破盾",boss:true,sky:["#0a0406","#5a1408","#1a0a06"],glow:"#ff3a1aaa",cards:null}];
+MONS[3].cards=[...MONS[0].cards,...MONS[1].cards,...MONS[2].cards];
+
+const CH2=[
+{id:"star",name:"八角香料精",topic:"香料與調味料",sky:["#0e0a08","#3a2410","#1c140e"],glow:"#c06a3288",cards:[
+ ["星星形狀、滷肉常放的香料？",["八角","花椒","肉桂","丁香"],"有八個角像星星，是滷包的主角之一。"],
+ ["吃了舌頭會麻麻的香料？",["花椒","八角","黑胡椒","月桂葉"],"川菜「麻辣」裡的「麻」就是它。"],
+ ["五香粉是什麼？",["八角、花椒、肉桂等香料混合","五種辣椒磨成粉","五種鹽混在一起","五種糖混在一起"],"常見的有八角、花椒、肉桂、丁香、小茴香。"],
+ ["讓咖哩變黃的主要香料？",["薑黃","八角","花椒","肉桂"],"薑黃顏色很黃，也是咖哩粉的基底。"],
+ ["西式燉湯常放、吃之前要撈掉的乾葉子？",["月桂葉","九層塔","香菜","薄荷"],"它負責香氣，葉子本身硬硬的不好吃。"],
+ ["三杯雞最後丟進去、香氣很衝的葉子？",["九層塔","月桂葉","迷迭香","薄荷"],"起鍋前放，熱氣一燙香味就出來。"],
+ ["白胡椒和黑胡椒的差別？",["白胡椒去掉了外皮","是兩種不同植物","黑胡椒是烤焦的","完全一樣"],"同一種果實，去皮的是白胡椒，味道比較溫和。"],
+ ["醬油主要是用什麼發酵做成的？",["黃豆和小麥","番茄","花生","牛奶"],"黃豆和小麥加麴菌，慢慢發酵釀成。"],
+ ["生抽和老抽怎麼分？",["老抽顏色深，主要用來上色","老抽一定比較鹹","生抽是生的不能吃","兩個一模一樣"],"生抽偏鹹、拿來提味；老抽顏色深、拿來上色。"],
+ ["豆瓣醬主要是用什麼發酵做的？",["蠶豆加辣椒","番茄","花生","芝麻"],"麻婆豆腐、回鍋肉的味道來源。"],
+ ["炒菜加料理米酒，主要是為了？",["去腥、增香","讓菜變甜","讓菜變綠","讓菜變酸"],"酒精揮發時會把腥味一起帶走。"],
+ ["味醂是什麼？",["帶甜味的日式調味酒","日式的醋","日式的醬油","味噌湯"],"讓料理有甜味和光澤，照燒常用。"],
+ ["味噌主要是用什麼發酵做的？",["黃豆","蝦子","海帶","番茄"],"黃豆加鹽和麴，慢慢發酵而成。"],
+ ["魚露的味道特徵？",["很鹹又很鮮","很甜","很酸","很辣"],"用魚加鹽發酵，東南亞料理常用。"],
+ ["蠔油是用什麼做的？",["蠔（牡蠣）熬煮","豬油","蝦殼","花生"],"鮮甜濃稠，炒青菜常淋一點。"]]},
+{id:"chili",name:"宮保辣椒怪",topic:"中式經典菜的做法",sky:["#120606","#4a0c0a","#1e0e0c"],glow:"#ff2a1f88",cards:[
+ ["三杯雞的「三杯」指的是？",["麻油、米酒、醬油","糖、醋、鹽","水、油、酒","三杯茶"],"傳統說法是這三樣各一杯。"],
+ ["糖醋排骨是什麼味道？",["酸酸甜甜","麻辣","只有鹹","苦甜"],"糖和醋調出來的酸甜醬汁。"],
+ ["宮保雞丁一定會有的配料？",["乾辣椒和花生","鳳梨","九層塔","起司"],"乾辣椒爆香，花生最後下保持酥脆。"],
+ ["魚香茄子裡有魚嗎？",["沒有，魚香是一種味道","有，放鯛魚","有，放魚乾","有，放魚露"],"用辣椒、蔥薑蒜和糖醋調出來的味型。"],
+ ["麻婆豆腐的味道關鍵字？",["麻、辣、燙","酸、甜","清淡","奶香"],"花椒的麻，加上豆瓣醬的辣。"],
+ ["白斬雞是怎麼做的？",["雞泡在熱水裡慢慢浸熟","整隻下去油炸","醬油紅燒","放進烤箱烤"],"肉嫩多汁，切塊沾醬吃。"],
+ ["蔥爆牛肉的「爆」是指？",["大火、極短時間快炒","炸到爆開","小火慢燉","先冷凍"],"火很大、時間很短，肉才嫩。"],
+ ["東坡肉是什麼做法？",["五花肉長時間燉煮","炸豬排","生魚片","清蒸魚"],"小火慢慢燉到入口即化。"],
+ ["客家小炒的主角之一？",["豬肉、魷魚、豆干","牛肉、起司","蝦仁、鳳梨","豆腐、皮蛋"],"把乾魷魚和豬肉、豆干一起炒香。"],
+ ["滑蛋蝦仁的蛋要煮成？",["嫩滑、半凝固","煎到焦脆","全熟乾硬","打發成泡沫"],"火不要太大，蛋一凝固就起鍋。"],
+ ["清蒸魚最後淋上熱油，是為了？",["把蔥絲的香氣逼出來","把魚炸熟","讓魚變甜","讓魚變黑"],"熱油一淋「滋」一聲，蔥香就出來了。"],
+ ["涼拌菜的意思是？",["不加熱或煮熟放涼後拌調味","放進冷凍庫","用冰塊炒","用冷油炸"],"像涼拌小黃瓜、涼拌木耳。"],
+ ["乾煸四季豆的做法？",["把豆子的水分煸乾，表皮皺皺的","加很多水煮湯","清蒸","生吃"],"中小火把水分逼出來，口感更香。"],
+ ["醬爆是用什麼來爆炒？",["醬料（例如甜麵醬）","糖水","白醋","牛奶"],"醬料先炒香，再大火翻炒食材。"],
+ ["蒜泥白肉的肉是怎麼做的？",["豬肉煮熟後切薄片","下鍋油炸","放進烤箱烤","生的直接切"],"肉片淋上蒜泥醬汁。"]]},
+{id:"butter",name:"奶油洋食魔",topic:"西式與日式技法",sky:["#0c0b06","#3a3010","#1a170c"],glow:"#ffd95e88",cards:[
+ ["奶油和麵粉炒成糊，用來讓醬汁變濃，叫？",["油糊（roux）","勾芡","乳化","舒肥"],"西式的「勾芡」，白醬就是從它開始。"],
+ ["油糊加牛奶煮出來的醬，叫？",["白醬","番茄紅醬","青醬","照燒醬"],"也叫貝夏美醬，焗烤常用。"],
+ ["用羅勒、松子、起司、橄欖油打成的醬？",["青醬","白醬","紅醬","照燒醬"],"綠綠的，義大利熱那亞一帶的醬。"],
+ ["義大利麵煮到中心還有一點硬芯，叫？",["彈牙（al dente）","全熟軟爛","半生不熟要重煮","過度烹調"],"咬起來有嚼勁，也比較不會吸太多醬變爛。"],
+ ["少油、快速翻動的西式煎炒，法文叫？",["sauté","braise","poach","confit"],"法文是「跳躍」的意思，食材在鍋裡跳。"],
+ ["先煎上色，再加液體蓋起來慢燉，叫？",["燉燜（braise）","sauté","汆燙","炙烤"],"紅酒燉牛肉就是這樣。"],
+ ["在快要滾、但還沒滾的水裡溫柔煮熟，叫？",["水波煮（poach）","油炸","炙烤","烘焙"],"水波蛋、水煮鮭魚。"],
+ ["大火把肉表面先煎出焦香，叫？",["封煎（sear）","汆燙","醃漬","冷藏"],"主要是增加焦香風味，不是真的把肉汁封住。"],
+ ["日式高湯常用什麼熬？",["昆布和柴魚","豬骨和牛奶","番茄和洋蔥","咖哩粉"],"昆布的鮮加柴魚的鮮，味噌湯的基底。"],
+ ["天婦羅麵衣怎麼調比較酥？",["用冰水，輕輕拌就好","用熱水，大力攪拌","加很多蛋白打發","調好放隔夜"],"攪太多會出筋，炸起來變硬。"],
+ ["照燒的「照」是指？",["醬汁收得亮亮的有光澤","拿去照相","用陽光曬","照著食譜做"],"醬油、味醂、糖收汁後發亮。"],
+ ["用火或噴槍直接燒食材表面，叫？",["炙燒","油炸","水煮","冷藏"],"炙燒鮭魚壽司，表面焦香、裡面還是生的。"],
+ ["親子丼的「親子」是指？",["雞肉和雞蛋","爸爸和小孩","豬肉和雞肉","米飯和蛋"],"雞是親，蛋是子。"],
+ ["荷蘭醬主要是靠什麼乳化？",["蛋黃和奶油","麵粉和水","番茄和糖","醬油和醋"],"班尼迪克蛋上面那層黃黃的醬。"],
+ ["牛排「三分熟」英文常說？",["medium rare","well done","raw","medium well"],"中心還是紅的，外面熟了。"]]},
+{id:"boss2",name:"饕餮宴王",topic:"總複習＋第 1 章回憶・要 10 連擊才能破盾",boss:true,sky:["#08040a","#3a0a3a","#140814"],glow:"#c040ffaa",cards:null}];
+CH2[3].cards=[...CH2[0].cards,...CH2[1].cards,...CH2[2].cards];
+CH2[3].old=MONS[3].cards;
+MONS.forEach((m,i)=>{m.ch=1;m.n=i+1});CH2.forEach((m,i)=>{m.ch=2;m.n=i+1});
+MONS.push(...CH2);
+const N=15;
+
+// ---------- 進度 ----------
+let P={cleared:{},best:{}};
+try{const s=JSON.parse(localStorage.getItem("kmon-cook-v1")||"null");if(s&&s.cleared)P=s}catch(e){}
+const save=()=>{try{localStorage.setItem("kmon-cook-v1",JSON.stringify(P))}catch(e){}};
+const unlocked=i=>MONS[i].n===1||P.cleared[MONS[i-1].id];
+
+let chap=1;
+function drawMap(){
+  const base=MONS.findIndex(m=>m.ch===chap);
+  const pts=chap===1?[[108,136],[200,118],[296,162],[298,58]]:[[104,118],[202,122],[314,142],[292,54]];
+  const mapImg=chap===1?"assets/cook/island_ch1.jpg":"assets/cook/island_ch2.jpg";
+  $("chtabs").innerHTML=[1,2].map(c=>`<button class="sbtn${c===chap?" on":""}" data-c="${c}">第 ${c} 章${c===1?"・基本功":"・風味與菜色"}</button>`).join("");
+  $("island").innerHTML=`
+   <img class="map-img" src="${mapImg}" alt="料理島第 ${chap} 章地圖" draggable="false">
+   <div class="map-vignette"></div>
+   <svg viewBox="0 0 400 225" aria-label="料理島第 ${chap} 章地圖">
+    <path d="M${pts.map(p=>p.join(" ")).join(" L")}" stroke="#ffdf9e" stroke-opacity=".55" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>
+    ${pts.map(([x,y],k)=>{const i=base+k,m=MONS[i],c=P.cleared[m.id],u=unlocked(i);
+      return`<g class="node${u?"":" locked"}" data-node="${i}">
+        ${u&&!c?`<circle class="pulse" cx="${x}" cy="${y}" r="18" fill="none" stroke="#ffb84d" stroke-width="3"/>`:""}
+        <circle cx="${x}" cy="${y}" r="${m.boss?20:16.5}" fill="${c?"#ffb84d":u?"#fff4e0":"#2b2533"}" stroke="#120a06" stroke-width="3"/>
+        <text x="${x}" y="${y+4.5}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="12.5" fill="#120a06">${chap}-${k+1}</text>
+      </g>`}).join("")}
+   </svg>`;
+  $("stages").innerHTML=MONS.map((m,i)=>{if(m.ch!==chap)return"";const u=unlocked(i),c=P.cleared[m.id];
+   return`<button class="stg${u?"":" lock"}${u&&!c?" now":""}" data-i="${i}" ${u?"":"disabled"}>${ART[m.id]}<div><h3>${m.ch}-${m.n}${m.boss?"・魔王":""}・${m.name}${m.boss?'<span class="tag">10 連擊破盾</span>':""}</h3><p>${m.topic.replace(/・要 10 連擊才能破盾/,"")}・${N} 題${P.best[m.id]?`・最高 ${P.best[m.id]} 連擊`:""}</p></div><span class="st">${c?"★":u?"▶":"🔒"}</span></button>`}).join("");
+}
+$("chtabs").addEventListener("click",ev=>{const b=ev.target.closest("[data-c]");if(b){chap=+b.dataset.c;drawMap()}});
+$("stages").addEventListener("click",ev=>{const b=ev.target.closest(".stg");if(b&&!b.disabled)startBattle(+b.dataset.i)});
+$("island").addEventListener("click",ev=>{const g=ev.target.closest("[data-node]");if(g){const i=+g.dataset.node;if(unlocked(i))startBattle(i)}});
+$("reset").onclick=()=>{P={cleared:{},best:{}};save();drawMap()};
+
+// ---------- 聲音與音樂（加入破音壓縮重擊＋多段連擊斬音） ----------
+let ac=null,musGain=null,hitBus=null,noiseBuf=null,musOn=true;
+function makeDriveCurve(amount=45){
+  const n=1024,c=new Float32Array(n);
+  for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(Math.PI+amount)*x/(Math.PI+amount*Math.abs(x))}
+  return c;
+}
+function audio(){
+  if(!ac){
+    try{
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      musGain=ac.createGain();musGain.gain.value=.46;musGain.connect(ac.destination);
+      // 專屬打擊破音匯流排（讓撞擊聲厚實、爆裂、不乾扁！）
+      const shaper=ac.createWaveShaper();shaper.curve=makeDriveCurve(38);
+      const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;
+      hitBus=ac.createGain();hitBus.gain.value=.92;
+      hitBus.connect(shaper).connect(comp).connect(ac.destination);
+      noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);
+      const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    }catch(e){}
+  }
+  if(ac&&ac.state==="suspended")ac.resume();
+  return ac;
+}
+function env(node,t,peak,dec,dest,a=.003){const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+a+dec);node.connect(g).connect(dest||ac.destination)}
+function tone(f,t,d,type="triangle",peak=.15,dest){if(!ac)return;const o=ac.createOscillator();o.type=type;o.frequency.value=f;env(o,t,peak,d,dest);o.start(t);o.stop(t+d+.05)}
+function nz(t,freq,peak,dec,type="highpass",dest){if(!ac)return;const s=ac.createBufferSource();s.buffer=noiseBuf;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;s.connect(f);env(f,t,peak,dec,dest,.001);s.start(t);s.stop(t+dec+.05)}
+function kick(t,dest,v=.85,lo=36,hi=175){const o=ac.createOscillator();o.frequency.setValueAtTime(hi,t);o.frequency.exponentialRampToValueAtTime(lo,t+.13);env(o,t,v,.26,dest,.0015);o.start(t);o.stop(t+.34)}
+const PENTA=[0,2,4,7,9];
+
+// 蓄力破風聲
+function sSwing(c){
+  if(!ac)return;const t=ac.currentTime;
+  nz(t,1200+Math.min(c,12)*120,.28,.075,"bandpass");
+  const o=ac.createOscillator();o.type="triangle";
+  o.frequency.setValueAtTime(620+Math.min(c,12)*30,t);
+  o.frequency.exponentialRampToValueAtTime(140,t+.07);
+  env(o,t,.15,.07);o.start(t);o.stop(t+.09);
+}
+// 物理撞擊＋破甲刀鳴（連擊越高，多段連擊音越炸裂！）
+function sHit(c){
+  if(!ac)return;const t=ac.currentTime,w=Math.min(c,15)/15;
+  // 1. 胸口超重低音撞擊 (Sub-bass slam through overdrive)
+  kick(t,hitBus,.95+w*.35,28-w*6,210+w*50);
+  // 2. 實體肉擊＋脆響劈砍 (Punchy transient crunch)
+  nz(t,320,.65+w*.35,.13,"lowpass",hitBus);
+  nz(t,2400+w*2000,.6+w*.3,.08,"bandpass",hitBus);
+  // 3. 連擊遞增的金屬刀鳴音階（越連越高亢！）
+  const f=392*Math.pow(2,(PENTA[c%5]+12*Math.floor(Math.min(c,14)/5))/12);
+  tone(f,t+.01,.22,"triangle",.2);
+  tone(f*1.5,t+.03,.24,"sine",.12);
+  // 4. 高連擊追加「唰唰！」連斬回聲與脆亮高音
+  if(c>=3){kick(t+.055,hitBus,.55,44,160);nz(t+.05,3400,.4,.06,"bandpass",hitBus)}
+  if(c>=5){tone(f*2,t+.015,.22,"square",.1);nz(t+.02,6000,.35,.14,"highpass",hitBus)}
+  if(c>=8){kick(t+.1,hitBus,.65,38,190);tone(f*2.5,t+.06,.28,"sine",.13)}
+  if(c>=10){tone(f*3,t+.03,.32,"square",.09);nz(t+.04,7200,.42,.24,"highpass",hitBus)}
+}
+function sBad(){if(!ac)return;const t=ac.currentTime;kick(t,hitBus,1.0,26,140);tone(125,t,.34,"sawtooth",.18,hitBus);nz(t,300,.6,.25,"lowpass",hitBus)}
+function sFan(){if(!ac)return;const t=ac.currentTime;[523,659,784,1046,1318].forEach((f,i)=>tone(f,t+i*.065,.34,"square",.07))}
+function sShield(){if(!ac)return;const t=ac.currentTime;tone(1760,t,.15,"sine",.12);tone(2349,t+.03,.25,"sine",.08)}
+function sBreak(){if(!ac)return;const t=ac.currentTime;nz(t,3000,.8,.5,"highpass",hitBus);kick(t,hitBus,1.15,24,220);[1046,784,523,392].forEach((f,i)=>tone(f,t+i*.05,.3,"square",.09))}
+
+const ROOT=[110,87.31,98,82.41],CH=[[0,3,7],[0,4,7],[0,4,7],[0,3,7]],SC=[0,3,5,7,10,12,15,17];
+let mus={timer:0,next:0,beat:0},combo=0,fever=false,bossMode=false,paused=false;
+function musSched(){if(paused||!ac)return;
+ const bpm=(bossMode?112:100)+Math.min(combo,20)*1.6,spe=60/bpm/2;
+ while(mus.next<ac.currentTime+.12){const t=mus.next,b=mus.beat%8,bar=Math.floor(mus.beat/8)%4,L=fever?4:combo>=10?3:combo>=5?2:combo>=3?1:0,D=musGain;
+  if(musOn){
+   if(b===0||b===4||(L>=2&&b===7))kick(t,D,.72);
+   nz(t,8000,b%2?.03:.06,.03,"highpass",D);
+   if((L>=1||bossMode)&&(b===2||b===6))nz(t,1700,.22,.12,"bandpass",D);
+   if(b===0||b===3||b===6)tone(ROOT[bar]*(bossMode?.94:1),t,spe*1.6,"sawtooth",L>=1||bossMode?.065:.035,D);
+   if(L>=2&&b===0)CH[bar].forEach(s=>tone(ROOT[bar]*2*Math.pow(2,s/12),t,spe*7,"triangle",.035,D));
+   if(L>=3)tone(ROOT[bar]*4*Math.pow(2,SC[(b*3+bar*2)%8]/12),t,spe*.9,"square",.026,D);
+   if(L>=4){nz(t+spe/2,9000,.06,.03,"highpass",D);if(b%2===0)tone(ROOT[bar]*8*Math.pow(2,SC[(b+bar)%8]/12),t,spe*.7,"triangle",.032,D)}}
+  mus.next+=spe;mus.beat++}}
+function musStart(){if(!audio())return;mus.next=ac.currentTime+.08;mus.beat=0;clearInterval(mus.timer);mus.timer=setInterval(musSched,25)}
+function musStop(){clearInterval(mus.timer)}
+$("musBtn").onclick=()=>{musOn=!musOn;$("musBtn").textContent="音樂："+(musOn?"開":"關")};
+
+// ---------- 衝擊波、定向高速火星與金片碎屑 ----------
+const cv=$("fx"),cx=cv.getContext("2d");let parts=[],rings=[],fxRaf=0;const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener("resize",resize);resize();
+function shockwave(x,y,maxR,col,lw=8){if(REDUCE)return;rings.push({x,y,r:12,maxR,col,lw,life:1});if(!fxRaf)fxRaf=requestAnimationFrame(fxLoop)}
+function burstAt(x,y,n,cols,spd=11,sq=false,biasX=0){
+  if(REDUCE)return;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,s=3.5+Math.random()*spd;
+    parts.push({x,y,vx:Math.cos(a)*s+biasX,vy:Math.sin(a)*s-2.2,life:1,c:cols[i%cols.length],r:2.5+Math.random()*5,sq,streak:i%3!==0});
+  }
+  if(!fxRaf)fxRaf=requestAnimationFrame(fxLoop);
+}
+function fxLoop(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.life>0);rings=rings.filter(r=>r.life>0);
+  cx.globalCompositeOperation="lighter";
+  for(const r of rings){
+    r.r+=(r.maxR-r.r)*0.32;r.life-=0.062;
+    cx.globalAlpha=Math.max(0,r.life);cx.strokeStyle=r.col;cx.lineWidth=Math.max(1.5,r.lw*r.life);
+    cx.beginPath();cx.arc(r.x,r.y,r.r,0,Math.PI*2);cx.stroke();
+  }
+  for(const p of parts){
+    const ox=p.x,oy=p.y;
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.26;p.vx*=.94;p.life-=.032;
+    cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.c;cx.strokeStyle=p.c;
+    if(p.streak){
+      cx.lineWidth=Math.max(2,p.r*.8);cx.lineCap="round";
+      cx.beginPath();cx.moveTo(ox-p.vx*2.2,oy-p.vy*2.2);cx.lineTo(p.x,p.y);cx.stroke();
+    }else if(p.sq){
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.life*8);cx.fillRect(-p.r/2,-p.r/2,p.r,p.r);cx.restore();
+    }else{
+      cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();
+    }
+  }
+  cx.globalAlpha=1;cx.globalCompositeOperation="source-over";
+  fxRaf=(parts.length||rings.length)?requestAnimationFrame(fxLoop):0;
+}
+const monCenter=()=>{const r=$("mon").getBoundingClientRect();return[r.left+r.width*.48,r.top+r.height*.48]};
+function embers(){$("embers").innerHTML=REDUCE?"":Array.from({length:12},(_,i)=>`<i class="ember" style="left:${6+i*8}%;animation-duration:${2.6+(i%4)}s;animation-delay:${i*.4}s"></i>`).join("")}
+
+// ---------- COMBO 階梯式爽感視覺與物理撞擊引擎 ----------
+const mult=c=>(1+Math.max(0,c-1)*.25)*(fever?2:1);
+function comboTier(c){return c>=10?3:c>=5?2:c>=3?1:0}
+function comboTitle(c){return c>=15?"GOD CHEF!!!":c>=10?"UNSTOPPABLE!!":c>=8?"OVERDRIVE!!":c>=5?"BLAZING!":c>=3?"HEAT UP!":"COMBO"}
+
+function updateComboAura(){
+  const t=comboTier(combo);
+  const sc=$("scene"),hr=$("hero"),sp=$("speedlines");
+  sc.classList.remove("tier-1","tier-2","tier-3");
+  hr.classList.remove("aura-1","aura-2","aura-3");
+  if(t>0){sc.classList.add(`tier-${t}`);hr.classList.add(`aura-${t}`)}
+  sp.style.opacity=t===3?".9":t===2?".55":t===1?".28":"0";
+  sp.classList.toggle("spin",t>=2);
+}
+
+function worldImpactShake(amp,zoom){
+  const w=$("wrap"),s=$("scene");
+  w.style.setProperty("--wamp",Math.min(amp*.65,12)+"px");
+  w.style.setProperty("--wrot",(Math.min(amp,16)*0.07).toFixed(2)+"deg");
+  w.classList.remove("world-shake");void w.offsetWidth;w.classList.add("world-shake");
+
+  s.style.setProperty("--amp",amp+"px");
+  s.style.setProperty("--zoom",zoom);
+  s.classList.remove("impact-zoom");void s.offsetWidth;s.classList.add("impact-zoom");
+}
+
+function flash(impactFrame){
+  const s=$("scene");
+  s.classList.remove("whiteflash");void s.offsetWidth;s.classList.add("whiteflash");
+  if(impactFrame&&!REDUCE){
+    s.classList.add("impact-frame");
+    setTimeout(()=>s.classList.remove("impact-frame"),52);
+  }
+}
+
+function spawnGhosts(dist,count){
+  if(REDUCE)return;
+  const sc=$("scene");
+  for(let i=0;i<count;i++){
+    const g=document.createElement("div");
+    g.className="ghost";
+    g.style.setProperty("--gx",`${Math.round(dist*(0.32+i*0.26))}px`);
+    g.style.animationDelay=`${i*22}ms`;
+    g.innerHTML=ART.hero;
+    sc.appendChild(g);
+    setTimeout(()=>g.remove(),320);
+  }
+}
+
+function slash(c){
+  const s=$("slash");
+  const col=fever?"#ffe46b":c>=10?"#ff4500":c>=5?"#ff8826":c>=3?"#ffb84d":"#fff0c4";
+  const w=16+Math.min(c,15)*1.6;
+  const lines=[
+    "M110 250 Q235 95 365 32",
+    "M120 42 Q245 170 360 248",
+    "M70 152 Q235 122 390 148",
+    "M235 16 Q218 148 242 284"
+  ];
+  const n=c>=10?4:c>=5?3:c>=3?2:1;
+  const starScale=1+Math.min(c,12)*0.06;
+  const star=`<g class="sl-star"><polygon points="232,88 244,132 288,144 244,156 232,200 220,156 176,144 220,132" fill="#fff" opacity=".98" transform="translate(${232*(1-starScale)},${144*(1-starScale)}) scale(${starScale})"/>
+    <path class="sl-crack" d="M232 144 l42 -36 M232 144 l-38 -28 M232 144 l46 24 M232 144 l-34 38"/></g>`;
+  s.innerHTML=lines.slice(0,n).map((d,i)=>`
+    <path class="sl-glow" d="${d}" stroke="${col}" color="${col}" stroke-width="${w-i*2}" stroke-dasharray="500" style="animation-delay:${i*.038}s"/>
+    <path class="sl-core" d="${d}" stroke-width="${Math.max(5,(w-i*2)*0.45)}" stroke-dasharray="500" style="animation-delay:${i*.038}s"/>
+  `).join("")+star;
+}
+
+// ---------- 戰鬥（純淨原版規則） ----------
+let M=null,mi=0,queue=[],cur=null,hp=N,maxHp=N,shield=false,shieldBroken=false,maxCombo=0,score=0,firstTry=0,again=[],waiting=false,ansAt=0,autoT=0,dmgTotal=0;
+const SHIELD_AT=4,SHIELD_COMBO=10;
+const toQ=c=>({q:c[0],ans:c[1][0],opts:c[1],why:c[2],miss:0});
+
+function startBattle(i){audio();mi=i;M=MONS[i];bossMode=!!M.boss;
+ const pool=M.boss?(M.old?[...shuffle(M.cards).slice(0,10),...shuffle(M.old).slice(0,5)]:shuffle(M.cards).slice(0,N)):M.cards;
+ queue=shuffle(pool).map(toQ);
+ hp=maxHp=N;shield=false;shieldBroken=false;combo=0;maxCombo=0;score=0;firstTry=0;again=[];dmgTotal=0;fever=false;document.body.classList.remove("fever");
+ const s=$("scene");s.style.setProperty("--s1",M.sky[0]);s.style.setProperty("--s2",M.sky[1]);s.style.setProperty("--ground",M.sky[2]);
+ $("mon").className="mon";$("mon").style.setProperty("--glow",M.glow);$("mon").innerHTML=ART[M.id];
+ $("hero").className="hero";$("hero").innerHTML=ART.hero;$("mname").textContent=M.name;embers();updateComboAura();
+ $("map").hidden=true;$("res").hidden=true;$("battle").hidden=false;window.scrollTo(0,0);
+ drawHp();drawCombo();$("score").textContent="0";musStart();
+ banner(M.boss?"魔王登場！":"戰鬥開始！");setTimeout(next,700)}
+
+function drawHp(){$("hp").innerHTML=Array.from({length:maxHp},(_,i)=>`<i class="${i>=hp?"gone":shield&&i<hp?"shield":""}"></i>`).join("");
+ const m=$("mon");let s=m.querySelector(".shieldfx");if(shield&&!s){s=document.createElement("div");s.className="shieldfx";m.appendChild(s)}if(!shield&&s)s.remove()}
+
+function drawCombo(pop){
+  const c=$("combo");
+  if(combo<2){c.innerHTML="";return}
+  const t=comboTier(combo);
+  const fs=Math.min(46+combo*2.6,76);
+  const cc=t===3?"#fff4a3":t===2?"#ffd25e":t===1?"#ffe2b8":"#fff";
+  const cg=t===3?"#ff4500":t===2?"#ff7b29":t===1?"#ffb84d":"#ffb84d";
+  c.style.setProperty("--cfs",fs+"px");
+  c.style.setProperty("--cc",cc);
+  c.style.setProperty("--cg",cg);
+  c.innerHTML=`<b>${combo}</b><span>${comboTitle(combo)}</span><em>威力 ×${mult(combo).toFixed(2).replace(/\.?0+$/,"")}</em>`;
+  c.classList.remove("pop");
+  if(pop){void c.offsetWidth;c.classList.add("pop")}
+}
+
+function banner(t){const b=$("banner");b.textContent=t;b.classList.remove("show");void b.offsetWidth;b.classList.add("show")}
+
+function next(){clearTimeout(autoT);if(hp<=0)return;
+ if(!queue.length)queue=shuffle(M.old?[...M.cards,...M.old]:M.cards).slice(0,10).map(toQ);
+ cur=queue.shift();waiting=false;
+ $("lab").textContent=shield?`護盾中・打出 ${SHIELD_COMBO} 連擊才能破盾（現在 ${combo}）`:cur.miss?"再看一次":"配對這個料理手法";
+ $("q").textContent=cur.q;
+ $("choices").innerHTML=shuffle(cur.opts).map(o=>`<button class="choice" data-v="${esc(o)}">${esc(o)}</button>`).join("");
+ $("why").className="why";$("why").innerHTML='<span class="note">選一個答案。</span>'}
+
+function answer(btn){
+ if(waiting||paused)return;waiting=true;ansAt=performance.now();
+ const v=btn.dataset.v,ok=v===cur.ans;
+ document.querySelectorAll(".choice").forEach(b=>{if(b.dataset.v===cur.ans)b.classList.add("right");else if(b===btn)b.classList.add("wrong");else b.classList.add("dim")});
+
+ if(ok){
+  combo++;maxCombo=Math.max(maxCombo,combo);if(!cur.miss)firstTry++;
+  if(combo>=15&&!fever){fever=true;document.body.classList.add("fever")}
+  const c=combo,prevHp=hp,hero=$("hero"),mon=$("mon");
+
+  // 動態計算「真正撞進怪獸胸口」的精準距離！
+  const hr=hero.getBoundingClientRect(),mr=mon.getBoundingClientRect();
+  const collideDist=Math.max(120,Math.round(mr.left-hr.left+mr.width*0.18));
+  hero.style.setProperty("--hitx",collideDist+"px");
+
+  // 拍 1 (0ms)：蓄力拉弓＋破風聲
+  sSwing(c);
+  hero.classList.remove("slam-windup","slam-hit","slam-back");
+  void hero.offsetWidth;
+  hero.classList.add("slam-windup");
+
+  // 拍 2 (65ms)：極速突刺＋殘影分身，正面撞進怪獸！
+  setTimeout(()=>{
+    hero.classList.remove("slam-windup");
+    hero.classList.add("slam-hit");
+    spawnGhosts(collideDist,c>=5?3:c>=3?2:1);
+  },65);
+
+  // 拍 3 (115ms)：正面硬撞卡肉（Crunch Freeze）＋刀光星芒＋衝擊波＋全框重震！
+  const crunchMs=Math.min(58+c*5,115);
+  setTimeout(()=>{
+    const m=mult(c),[x,y]=monCenter();
+    slash(c);sHit(c);
+    const d=document.createElement("div");d.className="dmg";
+
+    if(shield&&c<SHIELD_COMBO){
+      sShield();d.innerHTML="擋住！";d.style.setProperty("--dc","#7fb2ff");
+      shockwave(x,y,95,"#7fb2ff",8);
+      burstAt(x,y,28,["#7fb2ff","#ffffff"],10,false,-2);
+      worldImpactShake(7,1.03);
+      setTimeout(()=>{hero.classList.remove("slam-hit");hero.classList.add("slam-back")},90);
+    }else{
+      if(shield){
+        shield=false;shieldBroken=true;sBreak();banner("破盾！");
+        shockwave(x,y,240,"#7fb2ff",12);shockwave(x,y,160,"#ffb84d",9);
+        burstAt(x,y,120,["#7fb2ff","#ffffff","#ffb84d"],16,true,3);
+      }
+      hp--;
+      const dmg=Math.round(120*m*(0.9+Math.random()*.2));dmgTotal+=dmg;
+      const pts=Math.round(100*m);score+=pts;
+      const crit=c>=5,mega=c>=10;
+      d.innerHTML=`${dmg}${crit?`<small>${mega?"🔥 超・爆裂斬！":"⚡ 會心重擊！"}</small>`:""}`;
+      d.style.setProperty("--fs",Math.min(40+c*2.8,78)+"px");
+      d.style.setProperty("--dc",fever?"#fff3a3":mega?"#ff4d1a":crit?"#ffd25e":"#ffffff");
+
+      // 撞擊卡肉壓扁（硬停 crunchMs 毫秒，讓玩家真實感受到「刀狠狠吃進肉裡」！）
+      mon.classList.remove("launch","crunch");void mon.offsetWidth;
+      mon.classList.add("crunch");
+
+      // 動漫黑白衝擊閃幀 (5 連以上) + 白光爆發 + 全框重震 + 衝擊波 + 朝右噴飛的高速火星！
+      flash(crit);
+      worldImpactShake(Math.min(8+c*1.4,22),mega?1.10:crit?1.075:1.045);
+      shockwave(x,y,95+Math.min(c,15)*9,mega?"#ff4500":crit?"#ffd25e":"#ffffff",crit?10:7);
+      if(c>=3)shockwave(x,y,155+Math.min(c,10)*8,"#ff7b29",6);
+      if(mega)shockwave(x,y,230,"#fff2a6",5);
+      burstAt(x,y,30+Math.min(c,15)*5,fever||mega?["#fff3a3","#ff4500","#ffb84d","#fff"]:crit?["#ffd25e","#ff6a2b","#fff"]:["#ffffff","#ffe0b0","#ffb84d"],12+c*.5,c>=5,4.5);
+
+      // 血條瞬間受震彈開
+      $("hp").classList.remove("hp-jolt");void $("hp").offsetWidth;$("hp").classList.add("hp-jolt");
+
+      // 拍 4 (卡肉結束)：怪獸猛烈向後炸飛彈回，小廚師帥氣彈回原位！
+      setTimeout(()=>{
+        mon.style.setProperty("--kb",(32+Math.min(c,15)*2.6)+"px");
+        mon.style.setProperty("--kby",(-12-Math.min(c,15)*1.4)+"px");
+        mon.style.setProperty("--kbr",(14+Math.min(c,12)*1.2)+"deg");
+        mon.classList.remove("crunch");
+        mon.classList.add("launch");
+        hero.classList.remove("slam-hit");
+        hero.classList.add("slam-back");
+      },crunchMs);
+
+      if(M.boss&&!shieldBroken&&hp<=SHIELD_AT&&hp>0){shield=true;banner("魔王張開護盾！")}
+    }
+
+    $("scene").appendChild(d);setTimeout(()=>d.remove(),980);
+    if(c===15){banner("FEVER!!");sFan()}
+    else if([3,5,8,10,20].includes(c)&&!$("banner").classList.contains("show")){banner(c>=10?`${c} COMBO!!`:`${c} COMBO!`);if(c>=5)sFan()}
+
+    drawHp();
+    if(hp<prevHp){const bars=$("hp").querySelectorAll("i");if(bars[hp])bars[hp].classList.add("pop-loss")}
+    drawCombo(true);updateComboAura();$("score").textContent=score;
+    if(shield)$("lab").textContent=`護盾中・打出 ${SHIELD_COMBO} 連擊才能破盾（現在 ${combo}）`;
+    if(hp<=0)setTimeout(victory,520);
+  },115);
+
+  $("why").className="why";$("why").innerHTML=`<b>對！</b> ${esc(cur.why)}`;
+  autoT=setTimeout(()=>{if(!paused&&hp>0)next()},1050);
+ }else{
+  const lost=combo;combo=0;if(fever){fever=false;document.body.classList.remove("fever")}
+  drawCombo();updateComboAura();
+  $("mon").classList.remove("atk","crunch","launch");void $("mon").offsetWidth;$("mon").classList.add("atk");sBad();
+  setTimeout(()=>{
+   const s=$("scene");s.classList.remove("redflash");void s.offsetWidth;s.classList.add("redflash");
+   $("hero").classList.remove("hurt","slam-windup","slam-hit","slam-back");void $("hero").offsetWidth;$("hero").classList.add("hurt");
+   const hr=$("hero").getBoundingClientRect();
+   shockwave(hr.left+hr.width/2,hr.top+hr.height/2,110,"#ff4d4f",9);
+   burstAt(hr.left+hr.width/2,hr.top+hr.height/2,32,["#ff4d4f","#ff9999","#fff"],12,false,-4);
+   worldImpactShake(15,1.04);
+  },160);
+  cur.miss++;again.push(cur);queue.splice(Math.min(3,queue.length),0,cur);
+  $("why").className="why bad";$("why").innerHTML=`<b>怪獸反擊！</b>　正確答案：<b style="color:var(--ok)">${esc(cur.ans)}</b><br>${esc(cur.why)}<span class="tap">${lost>=3?`${lost} 連擊中斷。`:""}這題等一下會再出現。點一下繼續。</span>`}
+}
+
+$("choices").addEventListener("pointerdown",ev=>{const b=ev.target.closest(".choice");if(b&&!waiting){ev.preventDefault();answer(b)}});
+$("choices").addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches(".choice")&&!waiting){ev.preventDefault();answer(ev.target)}});
+// 答對或答錯點擊都可順暢接下一題，衝連擊不卡拍
+$("battle").addEventListener("click",ev=>{if(waiting&&performance.now()-ansAt>360&&!ev.target.closest(".sbtn")&&!ev.target.closest(".choice")&&hp>0)next()});
+document.addEventListener("keydown",ev=>{if($("battle").hidden||paused)return;const n=+ev.key;if(n>=1&&n<=4&&!waiting){const b=document.querySelectorAll(".choice")[n-1];if(b)answer(b)}
+ if((ev.key===" "||ev.key==="Enter")&&waiting&&performance.now()-ansAt>320&&hp>0){ev.preventDefault();next()}});
+
+function victory(){musStop();
+ $("mon").classList.remove("crunch","launch");$("mon").classList.add("dead");
+ const [x,y]=monCenter();
+ shockwave(x,y,260,"#ffd25e",12);shockwave(x,y,180,"#ff6a2b",9);
+ burstAt(x,y,160,["#ffd25e","#ff6a2b","#ffffff","#ffb84d"],15,true,0);
+ sFan();sBreak();worldImpactShake(20,1.08);banner("擊敗！");
+ P.cleared[M.id]=true;P.best[M.id]=Math.max(P.best[M.id]||0,maxCombo);save();
+ setTimeout(()=>{document.body.classList.remove("fever");$("battle").hidden=true;$("res").hidden=false;
+  const uniq=[...new Set(again)],nxt=MONS[mi+1];
+  $("res").innerHTML=`${ART[M.id]}<h2>擊敗 ${esc(M.name)}！</h2><p class="note">你熟悉了「${esc(M.topic.replace(/・要 10 連擊才能破盾/,""))}」的 ${N} 個手法。總傷害 ${dmgTotal.toLocaleString()}。</p>
+  <div class="stats"><div><b>${score}</b><span>分數</span></div><div><b>${maxCombo}</b><span>最高連擊</span></div><div><b>${Math.round(firstTry/N*100)}%</b><span>一次就對</span></div></div>
+  ${uniq.length?`<p class="note">這幾題多看了幾眼：</p><ul class="list">${uniq.map(c=>`<li>${esc(c.q)}　<b>${esc(c.ans)}</b><br>${esc(c.why)}</li>`).join("")}</ul>`:"<p>全部一次就對！</p>"}
+  ${nxt?`<button class="btn" id="goNext">前往 ${nxt.ch}-${nxt.n}：${esc(nxt.name)}</button>`:(M.ch===2?"<p><b>料理島第 2 章全破！</b></p>":"")}<button class="btn ghost" id="goMap">回到地圖</button>`;
+  if(nxt)$("goNext").onclick=()=>startBattle(mi+1);$("goMap").onclick=toMap},1100)}
+
+function toMap(){if(M)chap=M.ch;musStop();paused=false;$("veil").hidden=true;$("battle").hidden=true;$("res").hidden=true;$("map").hidden=false;document.body.classList.remove("fever");drawMap();window.scrollTo(0,0)}
+$("pauseBtn").onclick=ev=>{ev.stopPropagation();if(paused)return;paused=true;clearTimeout(autoT);if(ac)ac.suspend();$("veilTxt").textContent=`${M.name}：剩 ${hp} / ${N}・${combo} 連擊`;$("veil").hidden=false;$("resume").focus()};
+$("resume").onclick=()=>{paused=false;$("veil").hidden=true;if(ac)ac.resume();if(waiting&&!$("why").classList.contains("bad")&&hp>0)next()};
+$("quit").onclick=toMap;
+if(location.protocol==="file:")window.__cur=()=>cur;
+drawMap();
+}
+</script>
+</body>
+</html>
+
