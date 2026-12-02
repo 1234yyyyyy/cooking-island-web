@@ -240,7 +240,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </section>
 
 <section id="battle" hidden>
-  <div class="top"><span class="num" id="score">0</span><span><button class="sbtn" id="pauseBtn">暫停</button> <button class="sbtn" id="musBtn">音樂：開</button></span></div>
+  <div class="top"><span class="num" id="score">0</span><span><button class="sbtn" id="mapBtn">回主島</button> <button class="sbtn" id="pauseBtn">暫停</button> <button class="sbtn" id="musBtn">音樂：開</button></span></div>
   <div class="bar"><span class="name" id="mname"></span><div class="hp" id="hp"></div></div>
   <div class="scene" id="scene">
     <div id="embers"></div>
@@ -393,11 +393,12 @@ const N=15;
 let P={cleared:{},best:{}};
 try{const s=JSON.parse(localStorage.getItem("kmon-cook-v1")||"null");if(s&&s.cleared)P=s}catch(e){}
 const save=()=>{try{localStorage.setItem("kmon-cook-v1",JSON.stringify(P))}catch(e){}};
-const unlocked=i=>MONS[i].n===1||P.cleared[MONS[i-1].id];
+const unlocked=()=>true;
 
 let chap=1;
 function drawMap(){
   const base=MONS.findIndex(m=>m.ch===chap);
+  const firstTodo=MONS.findIndex(m=>m.ch===chap&&!P.cleared[m.id]);
   const pts=chap===1?[[108,136],[200,118],[296,162],[298,58]]:[[104,118],[202,122],[314,142],[292,54]];
   const mapImg=chap===1?"assets/cook/island_ch1.jpg":"assets/cook/island_ch2.jpg";
   $("chtabs").innerHTML=[1,2].map(c=>`<button class="sbtn${c===chap?" on":""}" data-c="${c}">第 ${c} 章${c===1?"・基本功":"・風味與菜色"}</button>`).join("");
@@ -406,15 +407,15 @@ function drawMap(){
    <div class="map-vignette"></div>
    <svg viewBox="0 0 400 225" aria-label="料理島第 ${chap} 章地圖">
     <path d="M${pts.map(p=>p.join(" ")).join(" L")}" stroke="#ffdf9e" stroke-opacity=".55" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>
-    ${pts.map(([x,y],k)=>{const i=base+k,m=MONS[i],c=P.cleared[m.id],u=unlocked(i);
-      return`<g class="node${u?"":" locked"}" data-node="${i}">
-        ${u&&!c?`<circle class="pulse" cx="${x}" cy="${y}" r="18" fill="none" stroke="#ffb84d" stroke-width="3"/>`:""}
-        <circle cx="${x}" cy="${y}" r="${m.boss?20:16.5}" fill="${c?"#ffb84d":u?"#fff4e0":"#2b2533"}" stroke="#120a06" stroke-width="3"/>
+    ${pts.map(([x,y],k)=>{const i=base+k,m=MONS[i],c=P.cleared[m.id],isNext=i===firstTodo;
+      return`<g class="node" data-node="${i}">
+        ${isNext?`<circle class="pulse" cx="${x}" cy="${y}" r="18" fill="none" stroke="#ffb84d" stroke-width="3"/>`:""}
+        <circle cx="${x}" cy="${y}" r="${m.boss?20:16.5}" fill="${c?"#ffb84d":"#fff4e0"}" stroke="#120a06" stroke-width="3"/>
         <text x="${x}" y="${y+4.5}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="12.5" fill="#120a06">${chap}-${k+1}</text>
       </g>`}).join("")}
    </svg>`;
-  $("stages").innerHTML=MONS.map((m,i)=>{if(m.ch!==chap)return"";const u=unlocked(i),c=P.cleared[m.id];
-   return`<button class="stg${u?"":" lock"}${u&&!c?" now":""}" data-i="${i}" ${u?"":"disabled"}>${ART[m.id]}<div><h3>${m.ch}-${m.n}${m.boss?"・魔王":""}・${m.name}${m.boss?'<span class="tag">10 連擊破盾</span>':""}</h3><p>${m.topic.replace(/・要 10 連擊才能破盾/,"")}・${N} 題${P.best[m.id]?`・最高 ${P.best[m.id]} 連擊`:""}</p></div><span class="st">${c?"★":u?"▶":"🔒"}</span></button>`}).join("");
+  $("stages").innerHTML=MONS.map((m,i)=>{if(m.ch!==chap)return"";const c=P.cleared[m.id],isNext=i===firstTodo;
+   return`<button class="stg${isNext?" now":""}" data-i="${i}">${ART[m.id]}<div><h3>${m.ch}-${m.n}${m.boss?"・魔王":""}・${m.name}${m.boss?'<span class="tag">10 連擊破盾</span>':""}</h3><p>${m.topic.replace(/・要 10 連擊才能破盾/,"")}・${N} 題${P.best[m.id]?`・最高 ${P.best[m.id]} 連擊`:""}</p></div><span class="st">${c?"★":"▶"}</span></button>`}).join("");
 }
 $("chtabs").addEventListener("click",ev=>{const b=ev.target.closest("[data-c]");if(b){chap=+b.dataset.c;drawMap()}});
 $("stages").addEventListener("click",ev=>{const b=ev.target.closest(".stg");if(b&&!b.disabled)startBattle(+b.dataset.i)});
@@ -789,7 +790,8 @@ function victory(){musStop();
   ${nxt?`<button class="btn" id="goNext">前往 ${nxt.ch}-${nxt.n}：${esc(nxt.name)}</button>`:(M.ch===2?"<p><b>料理島第 2 章全破！</b></p>":"")}<button class="btn ghost" id="goMap">回到地圖</button>`;
   if(nxt)$("goNext").onclick=()=>startBattle(mi+1);$("goMap").onclick=toMap},1100)}
 
-function toMap(){if(M)chap=M.ch;musStop();paused=false;$("veil").hidden=true;$("battle").hidden=true;$("res").hidden=true;$("map").hidden=false;document.body.classList.remove("fever");drawMap();window.scrollTo(0,0)}
+function toMap(){clearTimeout(autoT);if(M)chap=M.ch;musStop();paused=false;$("veil").hidden=true;$("battle").hidden=true;$("res").hidden=true;$("map").hidden=false;document.body.classList.remove("fever");drawMap();window.scrollTo(0,0)}
+$("mapBtn").onclick=ev=>{ev.stopPropagation();toMap()};
 $("pauseBtn").onclick=ev=>{ev.stopPropagation();if(paused)return;paused=true;clearTimeout(autoT);if(ac)ac.suspend();$("veilTxt").textContent=`${M.name}：剩 ${hp} / ${N}・${combo} 連擊`;$("veil").hidden=false;$("resume").focus()};
 $("resume").onclick=()=>{paused=false;$("veil").hidden=true;if(ac)ac.resume();if(waiting&&!$("why").classList.contains("bad")&&hp>0)next()};
 $("quit").onclick=toMap;
