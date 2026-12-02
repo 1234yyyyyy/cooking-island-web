@@ -105,17 +105,17 @@ body.fever .scene{box-shadow:inset 0 0 70px #ff6a2b88,0 0 0 3.5px #fff2a6,0 0 65
 /* 怪獸：待機微浮 + 撞擊「壓扁卡肉 → 猛烈炸飛彈回」 */
 .mon{position:absolute;left:58%;bottom:24px;width:min(46%,228px);z-index:3;transform:translateX(-50%);transform-origin:50% 85%;filter:drop-shadow(0 12px 22px #000c) drop-shadow(0 0 18px var(--glow,#ff6a2b66));will-change:transform}
 .mon::before{content:"";position:absolute;left:16%;right:16%;bottom:-4px;height:18px;border-radius:50%;background:radial-gradient(ellipse,#000b,transparent 72%);z-index:-1}
-.mon .sprite-img{display:block;width:100%;height:auto;animation:bob 1.6s ease-in-out infinite;will-change:transform,filter}
+.mon .actor{transform-origin:50% 100%}
 @keyframes bob{50%{transform:translateY(-8px) scaleY(1.03)}}
 
 /* 1) 撞擊卡肉壓扁（硬停瞬間，像一拳狠狠打凹進去！） */
-.mon.crunch .sprite-img{
+.mon.crunch .rig{
   animation:none!important;
   transform:scale(.66,1.34) translateX(18px) skewX(-12deg)!important;
   filter:brightness(7) contrast(2.2) drop-shadow(0 0 34px #fff)!important;
 }
 /* 2) 卡肉釋放 → 劇烈擊飛後仰 → 砸地彈回！ */
-.mon.launch .sprite-img{animation:monLaunch .52s cubic-bezier(.12,.92,.28,1.15)}
+.mon.launch .rig{animation:monLaunch .52s cubic-bezier(.12,.92,.28,1.15)}
 @keyframes monLaunch{
   0%{transform:scale(.7,1.3) translateX(20px) rotate(6deg);filter:brightness(4.5) drop-shadow(0 0 28px #ffb84d)}
   20%{transform:scale(1.22,.82) translateX(var(--kb,44px)) translateY(calc(var(--kby,-22px))) rotate(var(--kbr,19deg));filter:brightness(1.8) saturate(1.4)}
@@ -123,13 +123,13 @@ body.fever .scene{box-shadow:inset 0 0 70px #ff6a2b88,0 0 0 3.5px #fff2a6,0 0 65
   72%{transform:scale(1.06,.94) translateX(calc(var(--kb,44px) * -.22)) translateY(-4px) rotate(-4deg)}
   100%{transform:none;filter:none}
 }
-.mon.atk .sprite-img{animation:atk .46s cubic-bezier(.22,1,.36,1)}
+.mon.atk .rig{animation:atk .46s cubic-bezier(.22,1,.36,1)}
 @keyframes atk{
   18%{transform:translateX(22px) scale(.88,1.12)}
   44%{transform:translateX(-125px) translateY(10px) scale(1.38) rotate(-10deg);filter:drop-shadow(0 0 26px #ff3b30)}
   100%{transform:none;filter:none}
 }
-.mon.dead .sprite-img{animation:dead .95s forwards}
+.mon.dead .rig{animation:dead .95s forwards}
 @keyframes dead{20%{transform:rotate(-18deg) scale(1.28);filter:brightness(6) drop-shadow(0 0 36px #ffb84d)}100%{transform:translateX(110px) translateY(-65px) rotate(58deg) scale(0);opacity:0}}
 .mon .shieldfx{position:absolute;inset:-6% -10%;border-radius:50%;border:4px solid #7fb2ff;box-shadow:0 0 24px #5b8cff,inset 0 0 30px #7fb2ff88;animation:sh 1.2s infinite alternate;pointer-events:none;z-index:2}
 @keyframes sh{to{opacity:.55;transform:scale(1.04)}}
@@ -137,7 +137,7 @@ body.fever .scene{box-shadow:inset 0 0 70px #ff6a2b88,0 0 0 3.5px #fff2a6,0 0 65
 /* 小廚師：動態精準貼臉衝撞 + 發光鬥氣 + 衝刺殘影 */
 .hero{position:absolute;left:4%;bottom:14px;width:min(26%,126px);z-index:4;filter:drop-shadow(0 10px 16px #000c) drop-shadow(0 0 10px #ffb84d33);will-change:transform}
 .hero::before{content:"";position:absolute;left:18%;right:18%;bottom:-2px;height:14px;border-radius:50%;background:radial-gradient(ellipse,#000a,transparent 72%);z-index:-1}
-.hero .sprite-img{display:block;width:100%;height:auto;animation:heroIdle 2.1s ease-in-out infinite}
+.hero .actor{transform-origin:50% 100%}
 @keyframes heroIdle{50%{transform:translateY(-4px)}}
 .hero.aura-1{filter:drop-shadow(0 10px 16px #000c) drop-shadow(0 0 16px #ffb84d99)}
 .hero.aura-2{filter:drop-shadow(0 10px 16px #000c) drop-shadow(0 0 24px #ff6a2bee)}
@@ -223,6 +223,71 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .veil{position:fixed;inset:0;background:#000c;backdrop-filter:blur(4px);display:grid;place-items:center;z-index:10;padding:20px}
 .veil .box{max-width:400px;width:100%;background:var(--card);border:1px solid #ffffff16;border-radius:22px;padding:18px}
 .note{font-size:13px;color:var(--dim)}
+/* ===== 角色骨架：上半身／下半身分層，呼吸＋擺動＋金屬反光，讓圖片「活」起來 ===== */
+.rig{position:relative;width:100%;aspect-ratio:1/1;transform-origin:50% 88%;will-change:transform,filter}
+.rig .core{position:absolute;inset:0;transform-origin:50% 92%;animation:breathe var(--spd,2s) ease-in-out infinite}
+.rig .part{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none}
+.rig .lower{clip-path:inset(52% 0 0 0);transform-origin:50% 100%;animation:legs var(--spd,2s) ease-in-out infinite}
+.rig .upper{clip-path:inset(0 0 46% 0);transform-origin:50% 54%;animation:torso var(--spd,2s) ease-in-out infinite}
+.rig .sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 44%,rgba(255,255,255,.72) 50%,transparent 56%) no-repeat;background-size:300% 100%;background-position:0% 0;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;mix-blend-mode:screen;animation:sheen 4.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(.982,1.034) translateY(-3px)}}
+@keyframes torso{0%,100%{transform:rotate(calc(var(--sway,2deg) * -1))}50%{transform:rotate(var(--sway,2deg)) translateY(-2px)}}
+@keyframes legs{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.015)}}
+@keyframes sheen{0%,58%{background-position:0% 0}100%{background-position:100% 0}}
+/* 不同怪獸的個性待機 */
+.rig.stance .core{animation:stance var(--spd,1s) ease-in-out infinite}
+@keyframes stance{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(3px) scale(1.035,.965)}}
+.rig.jelly .core{animation:jelly var(--spd,1.5s) ease-in-out infinite}
+@keyframes jelly{0%,100%{transform:scale(1,1)}25%{transform:scale(1.08,.92)}50%{transform:scale(.94,1.07) translateY(-5px)}75%{transform:scale(1.03,.97)}}
+.rig.float .core{animation:floaty var(--spd,2.2s) ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(6deg)}}
+.rig.fire .upper{animation:torso var(--spd,2s) ease-in-out infinite,flicker .24s steps(3) infinite}
+@keyframes flicker{0%{filter:brightness(1)}50%{filter:brightness(1.2) saturate(1.3)}100%{filter:brightness(.94)}}
+/* 怪獸偶爾自己動：跳一下、挑釁；殘血時發抖 */
+.mon.low .actor{animation:tremble .11s linear infinite}
+@keyframes tremble{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.mon.twitch .actor{animation:twitch .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes twitch{20%{transform:translateY(-20px) scale(.93,1.09)}45%{transform:translateY(0) scale(1.12,.88)}70%{transform:scale(.97,1.03)}}
+.mon.taunt .actor{animation:taunt .66s ease-in-out}
+@keyframes taunt{25%{transform:rotate(-8deg) translateX(-8px)}55%{transform:rotate(7deg) translateX(6px)}80%{transform:rotate(-2deg)}}
+/* 受擊時上半身被打到後仰、攻擊時上半身前撲 */
+.mon.launch .upper{animation:recoil .52s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes recoil{0%{transform:rotate(18deg) translateX(10px)}35%{transform:rotate(-10deg)}70%{transform:rotate(4deg)}100%{transform:none}}
+.mon.atk .upper{animation:biteUp .46s cubic-bezier(.22,1,.36,1)}
+@keyframes biteUp{40%{transform:rotate(-20deg) translateX(-12px)}100%{transform:none}}
+.mon.crunch .upper,.mon.crunch .core,.mon.crunch .lower{animation-play-state:paused}
+.mon.frozen .part,.mon.frozen .core,.mon.frozen .actor{animation-play-state:paused!important}
+.mon.frozen .rig{filter:saturate(.35) brightness(.8) contrast(1.25)}
+/* 小廚師揮刀：上半身拉弓 → 劈下 */
+.hero.slam-windup .upper{animation:none;transform:rotate(-26deg) translateY(3px);transition:transform .07s ease-in}
+.hero.slam-hit .upper{animation:none;transform:rotate(32deg) translateY(-2px);transition:transform .055s cubic-bezier(.1,.95,.2,1)}
+.hero.slam-windup .core,.hero.slam-hit .core{animation:none}
+
+/* ===== 必殺技小動畫 ===== */
+.cutin{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.cutin .dim{position:absolute;inset:0;background:radial-gradient(circle at 58% 52%,transparent 18%,#000d 78%);animation:fadeIn .18s forwards}
+@keyframes fadeIn{from{opacity:0}}
+.cutin .lb{position:absolute;left:0;right:0;height:13%;background:#000;animation:lbIn .2s ease-out forwards}
+.cutin .lb.top{top:0;transform:translateY(-100%)}
+.cutin .lb.bot{bottom:0;transform:translateY(100%)}
+@keyframes lbIn{to{transform:none}}
+.cutin .band{position:absolute;left:-10%;right:-10%;top:30%;height:40%;background:linear-gradient(90deg,#c41e00,#ff6a2b 30%,#ffd25e 55%,#ff4500);transform:skewY(-8deg) scaleX(0);transform-origin:left center;animation:bandIn .16s .02s cubic-bezier(.16,.95,.3,1) forwards;box-shadow:0 0 0 4px #000,0 0 46px #ff6a2b;overflow:hidden}
+@keyframes bandIn{to{transform:skewY(-8deg) scaleX(1)}}
+.cutin .band-lines{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(255,255,255,.38) 18px 21px);animation:bandScroll .22s linear infinite}
+@keyframes bandScroll{to{background-position:-42px 0}}
+.cutin .ci-hero{position:absolute;left:4%;top:50%;height:230%;width:auto;transform:translateY(-50%) skewY(8deg) translateX(-70%);animation:ciHero .26s .06s cubic-bezier(.15,.95,.3,1) forwards;filter:drop-shadow(6px 6px 0 #000)}
+@keyframes ciHero{to{transform:translateY(-50%) skewY(8deg) translateX(0)}}
+.cutin .ci-txt{position:absolute;right:6%;top:50%;transform:translateY(-50%) skewY(8deg) translateX(40%);opacity:0;font:900 clamp(22px,6.2vw,40px)/1.1 "Noto Sans TC",sans-serif;color:#fff;-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #000;text-align:right;white-space:nowrap;animation:ciTxt .24s .1s cubic-bezier(.15,.95,.3,1) forwards}
+.cutin .ci-txt small{display:block;font:800 .42em "Baloo 2",sans-serif;letter-spacing:.32em;color:#2a0c00;-webkit-text-stroke:0;text-shadow:none}
+@keyframes ciTxt{to{opacity:1;transform:translateY(-50%) skewY(8deg)}}
+.cutin.out .band{animation:bandOut .16s ease-in forwards}
+@keyframes bandOut{from{transform:skewY(-8deg) scaleX(1)}to{transform:skewY(-8deg) scaleX(1) translateX(130%)}}
+.slash .fin-glow,.slash .fin-core{fill:none;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;animation:finDraw .11s ease-out forwards}
+.slash .fin-glow{filter:drop-shadow(0 0 18px currentColor)}
+.slash .fin-core{stroke:#fff}
+@keyframes finDraw{to{stroke-dashoffset:0}}
+.scene.invert{filter:invert(1) hue-rotate(180deg) contrast(1.35)!important}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -249,6 +314,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <div class="mon" id="mon"></div>
     <div class="hero" id="hero"></div>
     <svg class="slash" id="slash" viewBox="0 0 400 300" preserveAspectRatio="none"></svg>
+    <div class="cutin" id="cutin" hidden></div>
     <div class="banner" id="banner"></div>
   </div>
   <div class="qbox"><span class="lab" id="lab"></span><div class="q" id="q"></div></div>
@@ -266,8 +332,9 @@ const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-// ---------- 手繪 RPG 怪獸與小廚師 ----------
+// ---------- 手繪 RPG 怪獸與小廚師（含動態分層骨架 RIG，讓角色真正活起來！） ----------
 const spriteTag=(file,alt)=>`<img class="sprite-img" src="assets/cook/${file}" alt="${alt}" draggable="false">`;
+const rigTag=(file,alt,cls="",spd="1.7s",sway="2.8deg")=>`<div class="actor"><div class="rig ${cls}" style="--spd:${spd};--sway:${sway}"><div class="core"><img class="part lower" src="assets/cook/${file}" alt="" draggable="false"><img class="part upper" src="assets/cook/${file}" alt="${alt}" draggable="false"><div class="sheen" style="-webkit-mask-image:url('assets/cook/${file}');mask-image:url('assets/cook/${file}')"></div></div></div></div>`;
 const ART={
   knife:spriteTag("knife.png","刀工小刃怪"),
   wok:spriteTag("wok.png","爆炒鍋精"),
@@ -278,6 +345,27 @@ const ART={
   butter:spriteTag("butter.png","奶油洋食魔"),
   boss2:spriteTag("boss2.png","饕餮宴王"),
   hero:spriteTag("hero.png","小廚師")
+};
+const RIG={
+  knife:rigTag("knife.png","刀工小刃怪","stance","1.25s","3.4deg"),
+  wok:rigTag("wok.png","爆炒鍋精","fire","1.55s","3deg"),
+  sauce:rigTag("sauce.png","醬汁史萊姆","jelly","1.4s","4deg"),
+  boss:rigTag("boss.png","灶王魔神","fire stance","1.85s","2.4deg"),
+  star:rigTag("star.png","八角香料精","float","2.1s","5deg"),
+  chili:rigTag("chili.png","宮保辣椒怪","stance fire","1.05s","4deg"),
+  butter:rigTag("butter.png","奶油洋食魔","jelly","1.75s","3.2deg"),
+  boss2:rigTag("boss2.png","饕餮宴王","fire stance","1.7s","2.8deg"),
+  hero:rigTag("hero.png","小廚師","stance","1.15s","3.2deg")
+};
+const FINISHER_NAMES={
+  knife:"奧義・疾風千刃斬！",
+  wok:"奧義・爆炎猛火斬！",
+  sauce:"奧義・極味收汁斬！",
+  boss:"秘劍・破灶開天斬！",
+  star:"奧義・八方奇香斬！",
+  chili:"奧義・紅蓮宮保斬！",
+  butter:"奧義・黃金流心斬！",
+  boss2:"終極・神廚斷宴斬！"
 };
 
 // ---------- 第 1～2 章題庫 ----------
@@ -452,32 +540,66 @@ function nz(t,freq,peak,dec,type="highpass",dest){if(!ac)return;const s=ac.creat
 function kick(t,dest,v=.85,lo=36,hi=175){const o=ac.createOscillator();o.frequency.setValueAtTime(hi,t);o.frequency.exponentialRampToValueAtTime(lo,t+.13);env(o,t,v,.26,dest,.0015);o.start(t);o.stop(t+.34)}
 const PENTA=[0,2,4,7,9];
 
-// 蓄力破風聲
+// 蓄力踏步＋破空揮刀聲
 function sSwing(c){
   if(!ac)return;const t=ac.currentTime;
-  nz(t,1200+Math.min(c,12)*120,.28,.075,"bandpass");
-  const o=ac.createOscillator();o.type="triangle";
-  o.frequency.setValueAtTime(620+Math.min(c,12)*30,t);
-  o.frequency.exponentialRampToValueAtTime(140,t+.07);
-  env(o,t,.15,.07);o.start(t);o.stop(t+.09);
+  kick(t,undefined,.38,42,105);
+  nz(t+.015,1350+Math.min(c,12)*130,.34,.08,"bandpass");
+  const o=ac.createOscillator();o.type="sawtooth";
+  o.frequency.setValueAtTime(720+Math.min(c,12)*35,t+.01);
+  o.frequency.exponentialRampToValueAtTime(130,t+.085);
+  env(o,t+.01,.16,.075);o.start(t+.01);o.stop(t+.1);
 }
-// 物理撞擊＋破甲刀鳴（連擊越高，多段連擊音越炸裂！）
+// 物理撞擊＋厚剁肉感＋金屬刀鳴（連擊越高，多段連擊音越炸裂！）
 function sHit(c){
   if(!ac)return;const t=ac.currentTime,w=Math.min(c,15)/15;
   // 1. 胸口超重低音撞擊 (Sub-bass slam through overdrive)
-  kick(t,hitBus,.95+w*.35,28-w*6,210+w*50);
-  // 2. 實體肉擊＋脆響劈砍 (Punchy transient crunch)
-  nz(t,320,.65+w*.35,.13,"lowpass",hitBus);
-  nz(t,2400+w*2000,.6+w*.3,.08,"bandpass",hitBus);
-  // 3. 連擊遞增的金屬刀鳴音階（越連越高亢！）
+  kick(t,hitBus,1.05+w*.35,25-w*5,235+w*55);
+  // 2. 厚實剁肉劈入聲 (Meaty saw-cleave transient + crunch)
+  const cleave=ac.createOscillator();cleave.type="sawtooth";
+  cleave.frequency.setValueAtTime(220+w*60,t);
+  cleave.frequency.exponentialRampToValueAtTime(48,t+.095);
+  env(cleave,t,.42+w*.2,.1,hitBus,.001);cleave.start(t);cleave.stop(t+.12);
+  nz(t,380,.78+w*.3,.14,"lowpass",hitBus);
+  nz(t,2600+w*2200,.68+w*.3,.085,"bandpass",hitBus);
+  // 3. 金屬雙泛音刀鳴＋五聲音階連擊升調
+  tone(1340+w*220,t+.005,.16,"sine",.11);
+  tone(2018+w*310,t+.01,.2,"sine",.08);
   const f=392*Math.pow(2,(PENTA[c%5]+12*Math.floor(Math.min(c,14)/5))/12);
-  tone(f,t+.01,.22,"triangle",.2);
-  tone(f*1.5,t+.03,.24,"sine",.12);
-  // 4. 高連擊追加「唰唰！」連斬回聲與脆亮高音
-  if(c>=3){kick(t+.055,hitBus,.55,44,160);nz(t+.05,3400,.4,.06,"bandpass",hitBus)}
-  if(c>=5){tone(f*2,t+.015,.22,"square",.1);nz(t+.02,6000,.35,.14,"highpass",hitBus)}
-  if(c>=8){kick(t+.1,hitBus,.65,38,190);tone(f*2.5,t+.06,.28,"sine",.13)}
-  if(c>=10){tone(f*3,t+.03,.32,"square",.09);nz(t+.04,7200,.42,.24,"highpass",hitBus)}
+  tone(f,t+.012,.24,"triangle",.22);
+  tone(f*1.5,t+.03,.26,"sine",.14);
+  // 4. 高連擊追加多段追斬爆音
+  if(c>=3){kick(t+.055,hitBus,.62,42,175);nz(t+.05,3600,.45,.065,"bandpass",hitBus)}
+  if(c>=5){tone(f*2,t+.015,.24,"square",.12);nz(t+.02,6200,.4,.15,"highpass",hitBus)}
+  if(c>=8){kick(t+.1,hitBus,.72,36,200);tone(f*2.5,t+.06,.3,"sine",.15)}
+  if(c>=10){tone(f*3,t+.03,.34,"square",.11);nz(t+.04,7500,.48,.25,"highpass",hitBus)}
+}
+// 必殺技特寫「鏘——！！」拔刀閃光音
+function sCutIn(){
+  if(!ac)return;const t=ac.currentTime;
+  kick(t,hitBus,.95,28,160);
+  nz(t,5200,.55,.32,"highpass");
+  [1046,1568,2093,3136].forEach((f,i)=>tone(f,t+i*.028,.45,"sine",.13));
+  const sw=ac.createOscillator();sw.type="sawtooth";
+  sw.frequency.setValueAtTime(320,t);sw.frequency.exponentialRampToValueAtTime(1760,t+.22);
+  env(sw,t,.14,.24);sw.start(t);sw.stop(t+.28);
+}
+// 必殺亂舞高速連斬音
+function sFinSlash(i){
+  if(!ac)return;const t=ac.currentTime;
+  kick(t,hitBus,.75,38,195+i*20);
+  nz(t,2800+i*550,.65,.075,"bandpass",hitBus);
+  tone(587*Math.pow(1.12,i),t,.14,"triangle",.18);
+  tone(1174*Math.pow(1.12,i),t+.01,.16,"sine",.11);
+}
+// 必殺一刀兩斷大爆破音
+function sKillBoom(){
+  if(!ac)return;const t=ac.currentTime;
+  kick(t,hitBus,1.3,20,260);
+  kick(t+.07,hitBus,1.0,24,180);
+  nz(t,340,.95,.48,"lowpass",hitBus);
+  nz(t,4200,.85,.42,"highpass",hitBus);
+  [523.25,659.25,783.99,1046.5,1567.98].forEach((f,i)=>tone(f,t+.08+i*.055,.5,"square",.09));
 }
 function sBad(){if(!ac)return;const t=ac.currentTime;kick(t,hitBus,1.0,26,140);tone(125,t,.34,"sawtooth",.18,hitBus);nz(t,300,.6,.25,"lowpass",hitBus)}
 function sFan(){if(!ac)return;const t=ac.currentTime;[523,659,784,1046,1318].forEach((f,i)=>tone(f,t+i*.065,.34,"square",.07))}
@@ -611,24 +733,39 @@ function slash(c){
   `).join("")+star;
 }
 
-// ---------- 戰鬥（純淨原版規則） ----------
-let M=null,mi=0,queue=[],cur=null,hp=N,maxHp=N,shield=false,shieldBroken=false,maxCombo=0,score=0,firstTry=0,again=[],waiting=false,ansAt=0,autoT=0,dmgTotal=0;
+// ---------- 戰鬥（純淨原版規則＋活體角色動態＋致命必殺演出） ----------
+let M=null,mi=0,queue=[],cur=null,hp=N,maxHp=N,shield=false,shieldBroken=false,maxCombo=0,score=0,firstTry=0,again=[],waiting=false,ansAt=0,autoT=0,idleT=0,finishing=false,dmgTotal=0;
 const SHIELD_AT=4,SHIELD_COMBO=10;
 const toQ=c=>({q:c[0],ans:c[1][0],opts:c[1],why:c[2],miss:0});
 
-function startBattle(i){audio();mi=i;M=MONS[i];bossMode=!!M.boss;
+// 怪獸待機自主微動作（跳動、挑釁搖晃），不再只是死板圖片
+function startIdleLife(){
+  clearInterval(idleT);
+  idleT=setInterval(()=>{
+    if(paused||waiting||finishing||hp<=0||$("battle").hidden)return;
+    const mon=$("mon");
+    const act=Math.random()<.52?"twitch":"taunt";
+    mon.classList.remove("twitch","taunt");void mon.offsetWidth;
+    mon.classList.add(act);
+    setTimeout(()=>mon.classList.remove(act),680);
+  },2900);
+}
+
+function startBattle(i){audio();mi=i;M=MONS[i];bossMode=!!M.boss;finishing=false;
  const pool=M.boss?(M.old?[...shuffle(M.cards).slice(0,10),...shuffle(M.old).slice(0,5)]:shuffle(M.cards).slice(0,N)):M.cards;
  queue=shuffle(pool).map(toQ);
  hp=maxHp=N;shield=false;shieldBroken=false;combo=0;maxCombo=0;score=0;firstTry=0;again=[];dmgTotal=0;fever=false;document.body.classList.remove("fever");
- const s=$("scene");s.style.setProperty("--s1",M.sky[0]);s.style.setProperty("--s2",M.sky[1]);s.style.setProperty("--ground",M.sky[2]);
- $("mon").className="mon";$("mon").style.setProperty("--glow",M.glow);$("mon").innerHTML=ART[M.id];
- $("hero").className="hero";$("hero").innerHTML=ART.hero;$("mname").textContent=M.name;embers();updateComboAura();
+ const s=$("scene");s.style.setProperty("--s1",M.sky[0]);s.style.setProperty("--s2",M.sky[1]);s.style.setProperty("--ground",M.sky[2]);s.classList.remove("invert");
+ $("cutin").hidden=true;$("cutin").innerHTML="";
+ $("mon").className="mon";$("mon").style.setProperty("--glow",M.glow);$("mon").innerHTML=RIG[M.id];
+ $("hero").className="hero";$("hero").innerHTML=RIG.hero;$("mname").textContent=M.name;embers();updateComboAura();
  $("map").hidden=true;$("res").hidden=true;$("battle").hidden=false;window.scrollTo(0,0);
- drawHp();drawCombo();$("score").textContent="0";musStart();
+ drawHp();drawCombo();$("score").textContent="0";musStart();startIdleLife();
  banner(M.boss?"魔王登場！":"戰鬥開始！");setTimeout(next,700)}
 
 function drawHp(){$("hp").innerHTML=Array.from({length:maxHp},(_,i)=>`<i class="${i>=hp?"gone":shield&&i<hp?"shield":""}"></i>`).join("");
- const m=$("mon");let s=m.querySelector(".shieldfx");if(shield&&!s){s=document.createElement("div");s.className="shieldfx";m.appendChild(s)}if(!shield&&s)s.remove()}
+ const m=$("mon");let s=m.querySelector(".shieldfx");if(shield&&!s){s=document.createElement("div");s.className="shieldfx";m.appendChild(s)}if(!shield&&s)s.remove();
+ m.classList.toggle("low",hp>0&&hp<=4&&!shield)}
 
 function drawCombo(pop){
   const c=$("combo");
@@ -747,11 +884,11 @@ function answer(btn){
     if(hp<prevHp){const bars=$("hp").querySelectorAll("i");if(bars[hp])bars[hp].classList.add("pop-loss")}
     drawCombo(true);updateComboAura();$("score").textContent=score;
     if(shield)$("lab").textContent=`護盾中・打出 ${SHIELD_COMBO} 連擊才能破盾（現在 ${combo}）`;
-    if(hp<=0)setTimeout(victory,520);
+    if(hp<=0)playFinisher();
   },115);
 
   $("why").className="why";$("why").innerHTML=`<b>對！</b> ${esc(cur.why)}`;
-  autoT=setTimeout(()=>{if(!paused&&hp>0)next()},1050);
+  autoT=setTimeout(()=>{if(!paused&&hp>0&&!finishing)next()},1050);
  }else{
   const lost=combo;combo=0;if(fever){fever=false;document.body.classList.remove("fever")}
   drawCombo();updateComboAura();
@@ -775,22 +912,84 @@ $("battle").addEventListener("click",ev=>{if(waiting&&performance.now()-ansAt>36
 document.addEventListener("keydown",ev=>{if($("battle").hidden||paused)return;const n=+ev.key;if(n>=1&&n<=4&&!waiting){const b=document.querySelectorAll(".choice")[n-1];if(b)answer(b)}
  if((ev.key===" "||ev.key==="Enter")&&waiting&&performance.now()-ansAt>320&&hp>0){ev.preventDefault();next()}});
 
-function victory(){musStop();
- $("mon").classList.remove("crunch","launch");$("mon").classList.add("dead");
+// ---------- 致命最後一刀：必殺技 Cut-In 特寫＋五連閃電斬＋一刀兩斷爆破！ ----------
+function playFinisher(){
+  if(finishing)return;
+  finishing=true;clearTimeout(autoT);clearInterval(idleT);
+  const ci=$("cutin"),sc=$("scene"),mon=$("mon"),hero=$("hero"),sl=$("slash");
+  const title=FINISHER_NAMES[M.id]||"奧義・一刀入魂！";
+
+  // 1) 時間凍結＋黑邊＋小廚師斜切特寫 Cut-In（0ms ~ 680ms）
+  mon.classList.remove("crunch","launch","low");
+  mon.classList.add("frozen");
+  sCutIn();
+  ci.innerHTML=`<div class="dim"></div><div class="lb top"></div><div class="lb bot"></div>
+    <div class="band"><div class="band-lines"></div>
+      <img class="ci-hero" src="assets/cook/hero.png" alt="" draggable="false">
+      <div class="ci-txt"><small>FINAL FINISH</small>${esc(title)}</div>
+    </div>`;
+  ci.classList.remove("out");
+  ci.hidden=false;
+
+  // 2) 特寫滑出 → 疾風五連閃電亂舞斬！（660ms ~ 1120ms）
+  const cuts=[
+    ["M75 245 L370 42","#ffd25e"],
+    ["M90 48 L365 252","#ff6a2b"],
+    ["M55 148 L385 138","#fff2a6"],
+    ["M215 18 L248 286","#ff4500"],
+    ["M85 215 L375 78","#ffffff"]
+  ];
+  setTimeout(()=>{
+    ci.classList.add("out");
+    sl.innerHTML="";
+    cuts.forEach(([d,col],idx)=>{
+      setTimeout(()=>{
+        sFinSlash(idx);
+        const [x,y]=monCenter();
+        const ox=(idx%2?1:-1)*(18+idx*5),oy=(idx%3-1)*16;
+        sl.insertAdjacentHTML("beforeend",`<path class="fin-glow" d="${d}" stroke="${col}" color="${col}" stroke-width="${20+idx*2}"/><path class="fin-core" d="${d}" stroke-width="${8+idx}"/>`);
+        shockwave(x+ox,y+oy,95+idx*18,col,7);
+        burstAt(x+ox,y+oy,26,["#fff","#ffd25e","#ff6a2b"],13,idx>=3,idx%2?4:-4);
+        worldImpactShake(10+idx*2,1.04+idx*.01);
+        // 小廚師瞬移連斬殘影
+        spawnGhosts(150+idx*18,1);
+      },idx*82);
+    });
+  },880);
+
+  // 3) 動漫色相反轉瞬間 → 終結十字大斷裂爆破！（1380ms）
+  setTimeout(()=>{
+    if(!REDUCE){sc.classList.add("invert");setTimeout(()=>sc.classList.remove("invert"),75)}
+    ci.hidden=true;ci.innerHTML="";
+    hero.classList.remove("slam-windup","slam-back");hero.classList.add("slam-hit");
+    setTimeout(()=>{hero.classList.remove("slam-hit");hero.classList.add("slam-back")},180);
+
+    sl.innerHTML=`
+      <path class="fin-glow" d="M55 268 L385 28" stroke="#ff4500" color="#ff4500" stroke-width="32"/>
+      <path class="fin-core" d="M55 268 L385 28" stroke-width="13"/>
+      <path class="fin-glow" d="M75 28 L375 268" stroke="#ffd25e" color="#ffd25e" stroke-width="28"/>
+      <path class="fin-core" d="M75 28 L375 268" stroke-width="11"/>`;
+    mon.classList.remove("frozen");
+    victory();
+  },1380);
+}
+
+function victory(){musStop();clearInterval(idleT);
+ $("mon").classList.remove("crunch","launch","low");$("mon").classList.add("dead");
  const [x,y]=monCenter();
- shockwave(x,y,260,"#ffd25e",12);shockwave(x,y,180,"#ff6a2b",9);
- burstAt(x,y,160,["#ffd25e","#ff6a2b","#ffffff","#ffb84d"],15,true,0);
- sFan();sBreak();worldImpactShake(20,1.08);banner("擊敗！");
+ shockwave(x,y,310,"#fff2a6",15);shockwave(x,y,230,"#ffd25e",12);shockwave(x,y,150,"#ff4500",9);
+ burstAt(x,y,200,["#fff2a6","#ffd25e","#ff6a2b","#ffffff","#ff4500"],18,true,0);
+ sKillBoom();worldImpactShake(24,1.11);banner("一刀兩斷！");
  P.cleared[M.id]=true;P.best[M.id]=Math.max(P.best[M.id]||0,maxCombo);save();
- setTimeout(()=>{document.body.classList.remove("fever");$("battle").hidden=true;$("res").hidden=false;
+ setTimeout(()=>{finishing=false;document.body.classList.remove("fever");$("battle").hidden=true;$("res").hidden=false;
   const uniq=[...new Set(again)],nxt=MONS[mi+1];
   $("res").innerHTML=`${ART[M.id]}<h2>擊敗 ${esc(M.name)}！</h2><p class="note">你熟悉了「${esc(M.topic.replace(/・要 10 連擊才能破盾/,""))}」的 ${N} 個手法。總傷害 ${dmgTotal.toLocaleString()}。</p>
   <div class="stats"><div><b>${score}</b><span>分數</span></div><div><b>${maxCombo}</b><span>最高連擊</span></div><div><b>${Math.round(firstTry/N*100)}%</b><span>一次就對</span></div></div>
   ${uniq.length?`<p class="note">這幾題多看了幾眼：</p><ul class="list">${uniq.map(c=>`<li>${esc(c.q)}　<b>${esc(c.ans)}</b><br>${esc(c.why)}</li>`).join("")}</ul>`:"<p>全部一次就對！</p>"}
   ${nxt?`<button class="btn" id="goNext">前往 ${nxt.ch}-${nxt.n}：${esc(nxt.name)}</button>`:(M.ch===2?"<p><b>料理島第 2 章全破！</b></p>":"")}<button class="btn ghost" id="goMap">回到地圖</button>`;
-  if(nxt)$("goNext").onclick=()=>startBattle(mi+1);$("goMap").onclick=toMap},1100)}
+  if(nxt)$("goNext").onclick=()=>startBattle(mi+1);$("goMap").onclick=toMap},1150)}
 
-function toMap(){clearTimeout(autoT);if(M)chap=M.ch;musStop();paused=false;$("veil").hidden=true;$("battle").hidden=true;$("res").hidden=true;$("map").hidden=false;document.body.classList.remove("fever");drawMap();window.scrollTo(0,0)}
+function toMap(){clearTimeout(autoT);clearInterval(idleT);finishing=false;if(M)chap=M.ch;musStop();paused=false;$("cutin").hidden=true;$("veil").hidden=true;$("battle").hidden=true;$("res").hidden=true;$("map").hidden=false;document.body.classList.remove("fever");drawMap();window.scrollTo(0,0)}
 $("mapBtn").onclick=ev=>{ev.stopPropagation();toMap()};
 $("pauseBtn").onclick=ev=>{ev.stopPropagation();if(paused)return;paused=true;clearTimeout(autoT);if(ac)ac.suspend();$("veilTxt").textContent=`${M.name}：剩 ${hp} / ${N}・${combo} 連擊`;$("veil").hidden=false;$("resume").focus()};
 $("resume").onclick=()=>{paused=false;$("veil").hidden=true;if(ac)ac.resume();if(waiting&&!$("why").classList.contains("bad")&&hp>0)next()};
